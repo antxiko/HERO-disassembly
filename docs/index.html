@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.E.R.O. - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="H.E.R.O.">
+  <p class="claim">A propeller on your back, six sticks of dynamite and a miner trapped at the bottom. Here are the <b>20 levels with their whole maps</b>, 256 rooms, everything there is in them and three levels played from start to finish. And its secrets: <b>three levels where going down is not enough</b>, dynamite that does not kill you in mid-air and a background drawn with the program itself.</p>
+  <p class="ficha">Activision - <b>(c) 1984</b> - designed by <b>John Van Ryzin</b> - adapted by <b>The Softworks</b> - in Japan, <b>Pony Canyon</b> - <b>16 KB</b> - <b>MSX</b> - Dump <b>ebb70722...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>reading the ROM</b> or <b>running it</b> on a Z80 written in Python, and the games are played with the keys.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-LEVELS.html">The levels</a><a href="THE-MINE.html">The mine</a><a href="THE-PICTURES.html">The pictures</a><a href="THE-SOUND.html">The sound</a><span style="opacity:.35">|</span><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The cartridge in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>100%</b><span>of the binary explained</span></div><div class="cifra"><b>580</b><span>routines and labels</span></div><div class="cifra"><b>51.3%</b><span>of the listing commented</span></div><div class="cifra"><b>9,301</b><span>bytes of code</span></div><div class="cifra"><b>7,083</b><span>bytes of data</span></div><div class="cifra"><b>0</b><span>bytes unidentified</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: the propeller, the laser, the dynamite and the points.</li><li><a href="THE-LEVELS.html">The levels</a>: the whole maps of all 20.</li><li><a href="THE-MINE.html">The mine</a>: the creatures, the walls, the lamp, the raft and the tentacle.</li><li><a href="THE-PICTURES.html">The pictures</a>: the hero, the miner and the rest.</li><li><a href="THE-SOUND.html">The sound</a>: the eight effects, in MP3.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="SECRETS-AND-BUGS.html">Secrets and bugs</a>: going back up, the harmless dynamite and the million.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: a room in eight bytes, a cartridge without the BIOS and the memory.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Activision, and the cartridge image is not distributed.</p></footer>

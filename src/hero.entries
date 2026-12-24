@@ -1,0 +1,46 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x0041   # INIT
+0x0038   # la interrupcion del Z80 (IM 1)
+
+# tareas pendientes: 0x12B3 y 0x130E ponen la rutina en HL y 0x1300 salta a ella
+0x1325   # tarea 0xC1AA: pintar la sala
+0x17FF   # tarea 0xC1AB: repintar la franja del medio
+0x1C88   # tarea 0xC1AE: los colores de la sala
+0x1C61   # tarea 0xC1AD: el parpadeo de la pared
+0x1307   # tarea 0xC1AF: encender la pantalla
+0x183A   # tarea 0xC1AC: el agua del fondo
+
+# tabla 0x0428 (0x0631): que hacer cuando cambia un mando; 0x1294 salta con `push de / ret`
+0x0430   # mando, clase 0
+0x043A   # mando, clase 1
+0x04AA   # mando, clase 2
+0x058B   # mando, clase 3
+
+# tabla 0x0BD6 (0x1296): tres rutinas por cada uno de los 9 moviles; 0x127B salta con 0x1294
+0x11A1   # movil 0, en cada cuadro
+0x113A   # movil 0, al llegar al tope de arriba o de la izquierda
+0x114D   # movil 0, al llegar al tope de abajo o de la derecha
+0x0C4D   # movil 1, en cada cuadro
+0x10B8   # movil 1, al llegar al tope de arriba o de la izquierda
+0x10C1   # movil 1, al llegar al tope de abajo o de la derecha
+# 0x0C4D otra vez: movil 2, rutina 0
+# 0x10B8 otra vez: movil 2, rutina 1
+# 0x10C1 otra vez: movil 2, rutina 2
+0x0C4E   # movil 3, en cada cuadro
+0x0C55   # movil 3, al llegar al tope de arriba o de la izquierda
+# 0x0C55 otra vez: movil 3, rutina 2
+0x0DC7   # movil 4, en cada cuadro
+0x1042   # movil 4, al llegar al tope de arriba o de la izquierda
+0x1047   # movil 4, al llegar al tope de abajo o de la derecha
+0x0E42   # movil 5, en cada cuadro
+0x1058   # movil 5, al llegar al tope de arriba o de la izquierda
+0x105E   # movil 5, al llegar al tope de abajo o de la derecha
+0x0D49   # movil 6, en cada cuadro
+# 0x0C4D otra vez: movil 6, rutina 1
+# 0x0C4D otra vez: movil 6, rutina 2
+0x0C8D   # movil 7, en cada cuadro
+# 0x0C4D otra vez: movil 7, rutina 1
+0x0C92   # movil 7, al llegar al tope de abajo o de la derecha
+0x0C2E   # movil 8, en cada cuadro
+# 0x0C4D otra vez: movil 8, rutina 1
+# 0x0C4D otra vez: movil 8, rutina 2

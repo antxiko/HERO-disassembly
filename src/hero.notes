@@ -1,0 +1,2908 @@
+B 0x0038 ===== INTERRUPCION Y ARRANQUE =====
+B 0x0038 El cartucho ocupa la pagina 0 en lugar de la BIOS: la interrupcion 0x0038 y el arranque 0x0041 son suyos.
+L 0x0038 interrupcion_z80 Vector del modo 1 del Z80
+C 0x0038 todo el juego corre dentro de la interrupcion
+L 0x0041 init INIT: la BIOS salta aqui con el cartucho ya puesto en 0x0000
+C 0x0041 la pila, al final de los 8 KB que usa: 0xC000-0xDFFF
+C 0x0044 modo 1: siempre a 0x0038
+C 0x0046 A = 0
+C 0x0047 aun no hay ningun cuadro acabado
+C 0x004B desde 0xC001
+C 0x004E 48 variables
+C 0x0050 a cero
+C 0x0053 opcion 1
+L 0x0058 reinicia Vuelta a empezar: apaga la pantalla, borra la RAM y arranca la demostracion o la partida
+C 0x0058 se puede llegar desde dentro de la interrupcion: la pila, de nuevo
+C 0x005B registro 1 del VDP
+C 0x005D 16 KB, pantalla apagada y sprites de 16x16
+C 0x0062 registro 0
+C 0x0064 SCREEN 2
+C 0x0069 borde y fondo negros
+C 0x006C desde 0xC031
+C 0x006F hasta el final de la RAM de trabajo
+C 0x0075 siguiente byte
+C 0x0077 quedan bytes?
+C 0x007A los valores de los registros 2 al 7
+C 0x007D el primero, el registro 2
+C 0x0082 guarda el puntero y la cuenta
+C 0x008A hasta el 7
+C 0x0091 ya estan los graficos cargados?
+C 0x0094 la VRAM entera
+C 0x0097 los 16 KB
+C 0x009A a cero
+C 0x009D carga los graficos
+C 0x00A3 la segunda vez no se repite
+C 0x00AC el marcador de puntos
+C 0x00AF el nivel
+C 0x00B2 desde ahora, demostracion
+C 0x00C0 la demostracion, en el nivel 1
+C 0x00C4 las letras del rotulo, rojas
+C 0x00CF las letras del rotulo, blancas
+C 0x00D2 "ACTIVISION" al pie
+C 0x00D5 calla el PSG
+C 0x00D8 registro 7 del PSG
+C 0x00DC tonos A y B, y ruido por el C
+C 0x00E0 seis cartuchos de dinamita
+C 0x00E5 tres vidas de reserva
+C 0x00EA dos puntos por unidad de velocidad entre ocho
+C 0x00EF la tabla del parpadeo
+C 0x00F2 prepara el nivel
+C 0x00F5 los puntos
+C 0x00F8 y quita la pausa
+L 0x00FB espera_cuadro El bucle principal entero: solo dice que el cuadro anterior ya acabo
+C 0x00FB la interrupcion solo juega un cuadro si lee este 27
+C 0x0100 para siempre
+L 0x0102 nivel_siguiente Pasa de nivel. Tras el 20 vuelve al 13 y el marcador pone "PRO"; con la opcion 5 el nivel sale al azar
+C 0x0108 la opcion 5 es "PRO"
+C 0x010F el contador de cuadros hace de azar
+C 0x0111 resto de dividir entre 20
+C 0x0115 lo deja entre 0 y 19
+C 0x011A el siguiente
+C 0x011B hay 20
+C 0x011F a partir de aqui, "PRO"
+C 0x0124 vuelve al nivel 13
+C 0x012B la demostracion no pasa del nivel 4
+C 0x012E se queda entre 0 y 3
+L 0x0131 empieza_nivel Deja a cero lo del nivel y mete al heroe en la primera sala
+C 0x0131 cuanto se dividen los movimientos de los bichos
+C 0x0137 6 en los niveles 1 a 9, 5 en los 10 a 17, 4 en los 18 a 20
+C 0x0140 A = 0
+C 0x0150 A = FF
+C 0x0151 el heroe entra por el aire
+C 0x015C las 16 salas, sin tocar
+C 0x0162 a cero: ni paredes rotas, ni bichos muertos, ni lamparas apagadas
+C 0x016B en la demostracion siempre hay tres vidas
+C 0x0188 y que se llene la energia
+L 0x018B entra_en_sala Prepara la sala 0xC281: sus paredes, sus bichos y los pedidos para pintarla
+C 0x018E un solo sprite
+C 0x0191 Y = D0: ninguno a la vista mientras se pinta
+C 0x01A2 A = FF
+C 0x01B5 si la sala tiene tentaculo
+L 0x01C3 rumbo_demo En la demostracion: hacia donde hay que ir en esta sala, para llegar al minero
+C 0x01C3 la primera sala de cada nivel
+C 0x01CC 0x0024: el rumbo de cada sala, 02 derecha y 08 izquierda
+L 0x01D8 rumbo_tras_bomba En la demostracion: vuelve al rumbo despues de poner o de estallar la dinamita
+C 0x01E1 hacia la derecha
+C 0x01E6 hacia la izquierda
+B 0x01EB ===== UN CUADRO DEL JUEGO =====
+B 0x01EB Lo llama la interrupcion. Primero lo que toca la VRAM, en el retrazado; despues las reglas.
+L 0x01EB un_cuadro Un cuadro entero del juego
+C 0x01F1 las tareas pesadas de pintar
+C 0x01F8 el contador de cuadros
+C 0x01FB la dinamita
+C 0x01FE los sprites a la VRAM
+C 0x0201 el dibujo del heroe
+C 0x0204 el rayo del laser
+C 0x0207 la helice
+C 0x020A las piernas
+C 0x020D el agua, si no se ha pintado la sala
+C 0x0210 lee los mandos
+C 0x0213 y hace caso de lo que haya cambiado
+C 0x0216 en pausa no se mueve nada
+C 0x021B coge velocidad andando
+C 0x021E los nueve moviles
+C 0x0221 la demostracion
+C 0x0224 las animaciones de los bichos
+C 0x0227 si algo toca al heroe
+C 0x022A si el laser toca algo
+C 0x022D pide mover el agua
+C 0x0230 la cuenta de la muerte
+C 0x0233 el recuento de la dinamita
+C 0x0236 la pared quemada con el laser
+C 0x0239 el parpadeo de la pared que mata
+C 0x023C la pared que se cierra
+C 0x023F los mensajes de la demostracion
+C 0x0242 si hay suelo bajo los pies
+C 0x0245 coloca los sprites
+C 0x0248 hasta donde llega el rayo
+C 0x024B la pausa sola
+C 0x024E y los sonidos
+L 0x0251 pausa_sola Cada 65.536 cuadros sin tocar nada suma uno; al llegar a 15 pone la pausa
+C 0x0251 cuando el contador da la vuelta
+C 0x0258 65.536 cuadros son 18 minutos
+C 0x025D 15 veces: cuatro horas y media
+C 0x025F pausa
+L 0x0263 recuento_dinamita Tras salvar al minero: un cartucho cada 14 cuadros, 50 puntos cada uno, y al siguiente nivel
+C 0x026D ya no quedan
+C 0x0274 uno menos
+C 0x0278 el golpe
+C 0x027E 14 cuadros hasta el siguiente
+C 0x0283 50 puntos
+L 0x0289 cuenta_muerte La cuenta de 105 cuadros de la muerte
+C 0x0292 al llegar a cero, vuelve a salir
+C 0x0295 cuando faltan 15
+C 0x0298 quita al bicho que lo ha matado
+C 0x029B y al heroe
+L 0x029E parpadeo_pared Pide el parpadeo de la pared que mata, cada ocho cuadros
+C 0x02A1 bit 1: en esta sala la pared quema
+C 0x02A7 cada ocho cuadros
+L 0x02B1 color_pared Rojo oscuro o rojo vivo, segun el bit 3 del contador
+C 0x02BC rojo oscuro
+C 0x02C2 rojo
+L 0x02CE pared_quemada Rompe la columna que lleva 180 pasos de laser
+C 0x02D1 la columna izquierda: bit 0 de 0xC282
+C 0x02D9 la columna derecha: bit 1
+C 0x02DC 180 pasos de rayo encima
+C 0x02DF el ruido
+C 0x02E2 la cuenta, a cero
+C 0x02E4 la apunta como rota
+C 0x02E7 y la quita de la sala
+L 0x02EA pon_dinamita Enciende un cartucho a los pies del heroe
+C 0x02ED en la balsa no se puede
+C 0x02F0 una a la vez, y nunca en la balsa
+C 0x02FD tres puntos mas abajo que las piernas
+C 0x0315 46 cuadros: 0,77 segundos
+C 0x031A gasta un cartucho
+C 0x031E el marcador
+C 0x0321 si estaba a oscuras, repinta
+C 0x0324 la mecha
+L 0x0327 dinamita La cuenta de la dinamita: mecha, explosion y destello
+C 0x032D un cuadro menos
+C 0x0330 los dibujos de la mecha
+C 0x0333 los ultimos 16 cuadros
+C 0x0337 los dibujos de la explosion
+C 0x033B un dibujo cada dos cuadros
+C 0x033D cuatro dibujos
+C 0x0343 faltan 17: destello blanco
+C 0x0347 faltan 15: negro
+C 0x034B faltan 10: blanco
+C 0x034F faltan 8: negro
+C 0x0353 faltan 3: solo si ha roto algo
+C 0x0357 falta 1: negro
+C 0x0361 `jr z` a 0x03A8 desde aqui: otro destello si no ha roto nada
+C 0x0365 borde negro
+C 0x036A borde blanco
+C 0x0370 en el 17 suena la explosion
+C 0x037C en otra sala ya no hace nada mas
+C 0x0381 un poco antes, la demostracion sigue andando
+C 0x0388 en el 15, mira a quien ha pillado
+C 0x038D en el 1, vuelve la oscuridad
+L 0x0391 remata_dinamita Al caer a la sala de abajo con una dinamita a punto de estallar: hace ya sus destrozos
+C 0x0396 si le quedan 16 o mas, no
+C 0x0399 la pared
+C 0x039C los bichos
+L 0x03A4 borde_negro Registro 7 del VDP: borde negro
+L 0x03A8 borde_blanco Registro 7 del VDP: borde blanco
+C 0x03AA el registro 7
+L 0x03AF estalla Lo que hace la explosion: al heroe, a la pared y a los bichos
+L 0x03B8 mata_al_de_al_lado Si el heroe esta en el suelo, a la misma altura y a menos de 18 puntos, la dinamita lo mata
+C 0x03BF a otra altura no le hace nada
+C 0x03C5 en el aire tampoco
+C 0x03CD sin signo
+C 0x03D2 18 puntos
+C 0x03D5 volvera a salir en el mismo sitio
+C 0x03DB ningun bicho que quitar
+L 0x03DE ha_roto_algo La explosion que rompe pared dura tres cuadros menos
+C 0x03E1 tres cuadros menos
+L 0x03EC repinta_a_oscuras Vuelve a pedir los colores si la lampara esta apagada
+L 0x03F4 interrupcion Cada cuadro: el sonido corto siempre, y un cuadro de juego si el anterior ha acabado
+C 0x03F8 guarda los dos juegos de registros
+C 0x0402 leer el estado apaga el aviso del VDP
+C 0x0408 desde aqui otra interrupcion puede entrar encima
+C 0x0409 el sonido no espera
+C 0x040F si el juego no ha vuelto al bucle, este cuadro se lo salta
+C 0x0416 un cuadro de juego
+C 0x0427 devuelve todo
+B 0x0428 ===== LOS MANDOS =====
+L 0x0430 cambia_fuego Ha cambiado el fuego
+C 0x0431 cualquier tecla quita la pausa
+L 0x043A nada El segundo boton no hace nada
+L 0x043B junta_fuego Junta el fuego de los dos huecos y lo compara con el de antes
+C 0x0440 el otro hueco
+C 0x0443 igual que antes?
+L 0x0446 suelta_fuego Lo mismo si se ha soltado
+C 0x044E en la demostracion no se dispara a mano
+C 0x0459 el heroe estaba esperando: empieza la partida
+L 0x045F enciende_laser Laser encendido o apagado
+C 0x0463 parado no dispara
+C 0x0468 apagado
+C 0x046B encendido
+L 0x046E prueba_dinamita Al pulsar abajo: solo con los pies en el suelo, con cartuchos y fuera de la sala del minero
+C 0x0471 volando no
+C 0x0476 no queda ninguna
+C 0x0480 en la sala del minero no se puede
+C 0x0484 el pie izquierdo
+C 0x048A la altura de los pies
+C 0x048E hay suelo?
+C 0x0495 el pie derecho, ocho puntos mas alla
+C 0x049C tampoco: nada
+C 0x049D la enciende
+L 0x04A3 suelta_direccion Repasa la direccion, si hay alguna
+L 0x04AA cambia_direccion Ha cambiado la direccion
+C 0x04AB tambien quita la pausa
+C 0x04AE la nueva
+C 0x04C5 estaba esperando?
+C 0x04C8 empieza la partida
+L 0x04CE haz_direccion Lo que pide la direccion
+C 0x04DA solo la del hueco 1
+C 0x04E1 bits que antes estaban a cero
+C 0x04E2 bit 2: abajo, recien pulsado
+L 0x04EB mueve_heroe Bit 0 arriba, bit 1 derecha, bit 3 izquierda
+C 0x04EE arriba?
+C 0x04F2 sin pulsar arriba, el empuje baja
+C 0x04F7 derecha?
+C 0x04FB hacia la derecha, 15
+C 0x04FF izquierda?
+C 0x0503 hacia la izquierda, -15
+C 0x0516 en la balsa no anda
+C 0x0517 el dibujo de las piernas
+C 0x051A el laser, por el otro lado
+C 0x051D arranca despacio seis cuadros
+L 0x0525 para_heroe Se para, pero acaba el paso
+C 0x052A 8: un punto por cuadro
+L 0x052C pon_velocidad Pone C como velocidad, con el signo que tenia
+C 0x0532 hacia la izquierda?
+C 0x0537 negativa
+L 0x053B velocidad_entera 15: casi dos puntos por cuadro
+L 0x053F acelera A los seis cuadros de andar, velocidad entera
+L 0x054F demo Tras el GAME OVER: los dos segundos de espera y, 2.100 cuadros despues, la demostracion desde el principio
+C 0x055F mira los mandos por si acaso
+C 0x056A 2.100 cuadros: 35 segundos
+C 0x0577 uno menos
+C 0x057E se acabo: vuelve a empezar
+L 0x0586 suelta_tecla Ya se puede leer otra tecla
+L 0x058B cambia_tecla Una tecla de las de fuera del juego: 1 a 6, ESC o STOP
+C 0x058B ninguna
+C 0x0594 una pulsacion, una orden
+C 0x05A0 en la demostracion
+C 0x05A1 6: la misma opcion que la ultima vez
+C 0x05A5 menos de 1
+C 0x05A8 mas de 5
+L 0x05AE empieza_partida Empieza en el nivel 1, 5, 9, 13 o 17
+C 0x05AE las opciones van de 1 a 5
+C 0x05AF niveles 1, 5, 9, 13 y 17
+C 0x05B5 el nivel, desde 0
+C 0x05C0 todo de nuevo, ya en partida
+C 0x05C3 en la partida
+C 0x05C4 ESC: pausa
+C 0x05C8 STOP: abandona
+C 0x05CB sin vidas
+C 0x05DD acaba la partida
+C 0x05E0 y sin espera
+L 0x05E6 pausa_o_sigue ESC pone la pausa y la quita
+C 0x05E9 estaba puesta?
+L 0x05F0 misma_opcion La tecla 6 repite la ultima opcion
+L 0x05F5 quita_pausa_si La quita si estaba puesta
+C 0x05FB la pausa sola vuelve a contar desde cero
+L 0x0605 pausa Salta a poner la pausa
+L 0x0608 quita_pausa Enciende la pantalla y sigue
+C 0x0608 registro 1
+C 0x060A sigue apagada: la enciende la tarea 0x1307
+L 0x0616 pon_pausa Pantalla negra y silencio
+C 0x061B pantalla apagada
+C 0x0625 calla el PSG
+L 0x0631 atiende_mandos Compara cada mando con el cuadro anterior y llama a su rutina si ha cambiado
+C 0x0631 que variables mirar, por parejas
+C 0x0634 las cuatro rutinas
+C 0x063B fin de la lista
+C 0x0643 su valor de ahora
+C 0x0646 0x1D mas alla, el del cuadro anterior
+C 0x064A igual?
+C 0x064D la rutina
+C 0x0656 salta a ella con el valor en A
+C 0x065D dos por clase
+C 0x0663 la siguiente rutina
+C 0x0669 lo de ahora
+C 0x066C sera lo de antes
+C 0x0672 en el cuadro que viene
+L 0x0675 lee_mandos El mando 1 y el teclado
+C 0x067D registro 15 del PSG: elige el mando 1
+C 0x0683 fila 0: los numeros
+C 0x0687 un uno es tecla pulsada
+C 0x0688 fuera el 0
+C 0x068A del 1 al 6
+C 0x0694 ninguna
+C 0x0697 0F: ninguna
+C 0x0699 fila 7
+C 0x06A1 STOP
+C 0x06A3 0B: abandonar
+C 0x06A7 ESC
+C 0x06AB 0A: pausa
+C 0x06B4 con algo en el mando, el teclado no cuenta
+C 0x06B5 fila 8: espacio y flechas
+C 0x06BD bit 0: el espacio
+C 0x06C3 las flechas, abajo
+C 0x06CC izquierda y derecha a la vez
+C 0x06D3 se anulan
+C 0x06D5 de bits del teclado a los del juego
+L 0x06DF lee_mando Las seis lineas del mando
+C 0x06DF registro 15
+C 0x06E3 C elige el mando
+C 0x06E6 registro 14
+C 0x06EC un uno es pulsado
+C 0x06F8 bit 4: el primer boton
+C 0x06FE bit 5: el segundo
+C 0x0701 las cuatro direcciones
+C 0x0704 de bits del mando a los del juego
+B 0x072E ===== UTILIDADES, MARCADOR Y VRAM =====
+L 0x072E lee_tabla HL += A y A = (HL)
+C 0x0732 pasa de pagina
+L 0x0735 rellena C bytes con A desde DE
+L 0x073D repite_bloque Copia B veces los C bytes de DE a continuacion
+C 0x0740 el largo de una copia
+C 0x0743 HL queda C bytes atras
+C 0x0748 una copia
+L 0x0755 descomprime_en Descomprime en DE lo que haya en HL; C = cuantos bytes
+L 0x0758 descomprime Lo mismo, en la memoria intermedia
+C 0x075C la cuenta
+C 0x075E un cero acaba
+C 0x0761 bit 7: bytes sueltos
+C 0x0765 un byte repetido
+C 0x076D cuantos sueltos
+C 0x0776 HL queda detras del cero
+C 0x0777 -0xC050: el largo, en C
+L 0x077F copia_8 Ocho bytes de HL a la VRAM
+L 0x0785 copia_48 Cuarenta y ocho bytes de HL a la VRAM
+L 0x078B a_vram C bytes de la memoria intermedia a la VRAM (DE); DE queda detras
+C 0x0790 el destino
+C 0x0796 sin interrupciones entre la direccion y los datos
+C 0x079F DE avanza lo copiado
+L 0x07A4 suma_puntos Suma DE en BCD (E las dos cifras bajas) y da una vida cada 20.000
+C 0x07A7 en la demostracion o pasado el millon, nada
+C 0x07AC las dos cifras bajas
+C 0x07B0 sin acarreo
+C 0x07B5 las dos de en medio
+C 0x07B9 y las dos altas
+C 0x07BE se ha pasado de 999.999
+C 0x07C8 ha cambiado la quinta cifra
+C 0x07CD par: 20.000, 40.000...
+C 0x07D4 como mucho seis
+C 0x07DB una vida mas
+L 0x07E6 suma_bcd Dos cifras; guarda el acarreo en C
+C 0x07E7 en decimal
+C 0x07E9 el acarreo, a C
+C 0x07EC y de vuelta al acarreo
+L 0x07F0 pinta_puntos Las seis cifras, o "!!!!!!" al pasar del millon
+C 0x07FB donde van
+C 0x0802 seis cifras
+L 0x080D pinta_millon Seis signos de admiracion
+L 0x0816 pinta_nivel El numero del nivel, o "PRO"
+C 0x0824 opcion 5
+C 0x082B en decimal
+C 0x0833 a la izquierda de las vidas
+L 0x0843 pinta_pro "PRO"
+L 0x084C pinta_cifras C cifras BCD de HL a la VRAM (IX), sin ceros a la izquierda
+C 0x0850 una cifra
+C 0x085F la primera que no sea cero
+C 0x0861 la ultima se pinta siempre
+C 0x0864 cero a la izquierda?
+C 0x086B los caracteres de las cifras van desde el 2
+C 0x086F hueco
+L 0x087D a_bcd A = B en decimal
+L 0x0885 pinta_iconos Seis huecos en dos medias filas: C o nada, segun B
+C 0x0890 lleno
+C 0x0893 vacio
+C 0x0899 el septimo, siempre vacio
+L 0x08A2 pinta_vidas Las vidas de reserva: caracteres 16 y 17
+C 0x08A6 la cabeza
+C 0x08AE el cuerpo
+L 0x08B5 pinta_dinamita Los cartuchos: caracteres 18 y 19
+C 0x08C1 la fila de abajo
+L 0x08C8 pinta_energia La barra de energia: 13 caracteres, 104 puntos
+C 0x08D1 los puntos sueltos
+C 0x08D5 entre ocho
+C 0x08DB caracteres llenos
+C 0x08E1 el del borde
+C 0x08E8 y vacios
+C 0x08ED al panel
+C 0x08FA el dibujo del borde: tantos puntos como sobren
+C 0x0901 un punto
+C 0x0907 cinco filas iguales
+C 0x090B el caracter 1B del ultimo tercio
+L 0x0913 lee_estado El estado del VDP; leerlo borra el aviso
+L 0x0916 pon_registro Registro B del VDP = C
+C 0x0919 bit 7: es un registro
+L 0x091F rellena_vram DE bytes de la VRAM desde HL con A
+C 0x0924 bit 6: escribir
+C 0x0928 el dato
+L 0x0931 copia_vram BC bytes de HL a la VRAM (DE)
+C 0x0939 la cuenta, al reves para `outi`
+C 0x093D un byte
+C 0x093F aire para el VDP
+C 0x0945 las paginas que falten
+B 0x0949 ===== LOS SONIDOS =====
+B 0x0949 No hay partituras: ocho efectos, cada uno con su interruptor (0xC155-0xC15C) y su paso.
+L 0x0949 calla Apaga los tres canales y los ocho efectos
+C 0x094F los ocho interruptores
+L 0x0955 sonidos_lentos Los efectos que van al ritmo del juego
+C 0x095A la carga de energia
+C 0x095D el pitido
+C 0x0960 la muerte
+C 0x0963 el golpe
+L 0x0966 sonidos_cortos Los que suenan aunque el juego se salte el cuadro
+C 0x096B el laser
+C 0x096E la explosion
+C 0x0971 la helice
+C 0x0974 la mecha
+L 0x0977 suena_golpe Un cartucho del recuento: ruido que se apaga
+C 0x0980 empieza en -4: cuatro cuadros a todo volumen
+C 0x0987 periodo de ruido 1B
+C 0x098D volumen maximo
+L 0x0990 sigue_golpe
+C 0x0998 un paso
+C 0x099A medio punto por cuadro
+C 0x099F al principio, el maximo
+C 0x09A7 hasta el silencio
+L 0x09AE suena_muerte Tono grave por el canal A
+C 0x09BA canal A
+C 0x09BE 394 Hz: 0x11C
+L 0x09C7 calla_muerte
+L 0x09D1 sigue_muerte El volumen baja un punto cada 16 cuadros y tiembla cada cuatro
+C 0x09DA entre 16
+C 0x09E4 cuatro pasos
+C 0x09E9 07, 04, 02 y 00
+C 0x09EF mas la caida
+L 0x09FA suena_mecha La mecha: ruido 04 con el volumen al azar de una tabla
+C 0x0A08 ruido 04 y volumen 11 de salida
+L 0x0A11 sigue_mecha
+C 0x0A19 un valor por cuadro
+C 0x0A1B los 16 volumenes
+L 0x0A37 suena_helice La helice, si el canal C esta libre
+C 0x0A3F ni la mecha, ni la propia helice
+C 0x0A43 ni la explosion
+C 0x0A4E ruido 17
+L 0x0A57 calla_helice
+L 0x0A67 sigue_helice Tres volumenes que se repiten, dos cuadros cada uno
+C 0x0A73 cuadros impares, nada
+C 0x0A74 tres pasos
+C 0x0A7E 04, 06 y 08
+L 0x0A8F suena_carga La energia que se llena: ruido cada vez mas agudo
+C 0x0A9B el periodo baja desde 3E entre 2
+L 0x0AAB calla_carga
+L 0x0AB6 sigue_carga
+C 0x0AC4 no baja de cero
+C 0x0AC5 un punto cada dos cuadros
+L 0x0AD2 suena_laser Canal B, cuatro tonos que se repiten
+C 0x0ADE 407 Hz
+C 0x0AE3 volumen
+L 0x0AEB calla_laser
+L 0x0AF6 sigue_laser
+C 0x0B00 cuatro tonos
+C 0x0B02 dos bytes cada uno
+L 0x0B20 suena_explosion Ruido grave que se apaga; calla la helice y la mecha
+C 0x0B2F empieza en -13
+L 0x0B3F sigue_explosion
+C 0x0B4B medio punto por cuadro
+C 0x0B56 hasta el silencio
+L 0x0B5D suena_pitido El recuento de la energia: tres cuadros de tono, cinco de silencio
+C 0x0B69 ocho cuadros
+C 0x0B72 325 Hz
+L 0x0B7B sigue_pitido
+C 0x0B87 a los tres cuadros, calla
+C 0x0B91 otra vez, mientras siga pedido
+L 0x0B99 calla_pitido No repite mas
+L 0x0B9E pon_ruido Periodo del ruido = D
+C 0x0B9F registro 6
+L 0x0BA8 pon_tono Tono HL en el canal C
+C 0x0BAA dos registros por canal
+C 0x0BAF el byte bajo
+C 0x0BB3 el alto
+L 0x0BBC pon_volumen Volumen 15 menos E en el canal C
+C 0x0BBD registros 8, 9 y 10
+C 0x0BC2 E = 0 es lo mas fuerte
+L 0x0BCA calla_canales
+C 0x0BCA silencio
+C 0x0BCC los tres
+B 0x0C0C ===== LOS NUEVE MOVILES =====
+B 0x0C0C Seis bytes cada uno desde 0xC174: valor, velocidad, tope bajo, tope alto, fraccion y estado (bit 7 en marcha, bits 4 y 5 en un tope,
+B 0x0C0C bits 0-3 entre cuanto se divide la velocidad). Son la energia, dos vaivenes, la balsa, la Y y la X del heroe, el empuje, el laser y el tentaculo.
+L 0x0C0C prepara_tentaculo Lo pone en el lado del heroe
+C 0x0C10 solo si la sala lo tiene
+C 0x0C15 de 0x32 a 0xBE
+C 0x0C1B quieto hasta el primer cuadro
+C 0x0C21 en marcha
+C 0x0C27 mitad derecha de la pantalla
+C 0x0C28 al lado derecho
+C 0x0C2B al izquierdo
+L 0x0C2E mueve_tentaculo El tentaculo va hacia la X del heroe. No echa a andar hasta que el heroe se mueve de lado (0x0EE1)
+C 0x0C37 donde esta el heroe
+C 0x0C3C en su vertical: quieto
+C 0x0C3E a la derecha
+C 0x0C42 a la izquierda
+C 0x0C44 mas rapido en los niveles altos
+L 0x0C4D no_hace_nada Para los moviles sin rutina en ese momento
+L 0x0C4E mueve_balsa Arrastra al heroe si va encima
+L 0x0C55 balsa_en_tope Da la vuelta, y el heroe con ella
+L 0x0C5B prepara_balsa De 0x30 a 0xC0, punto y medio por cuadro, saliendo del lado del heroe
+C 0x0C6F mitad derecha
+L 0x0C75 prepara_laser El rayo crece de 0 a 30, seis puntos por cuadro
+C 0x0C86 desde cero
+L 0x0C8D mueve_laser Si choca con la pared vuelve a salir desde la mano
+C 0x0C91 no choca
+L 0x0C92 laser_a_cero Vuelve a empezar
+L 0x0C96 da_la_vuelta Cambia el signo de la velocidad
+C 0x0C99 al reves
+L 0x0C9F anima_bichos Cambia los dibujos de los bichos que hay en la sala
+C 0x0CA2 bit 0 aranya, 1 murcielago, 2 polilla, 3 serpiente, 4 tentaculo
+C 0x0CA7 con el heroe hundiendose, el tentaculo sigue
+C 0x0CAE hay tentaculo?
+C 0x0CB5 cada ocho cuadros
+C 0x0CC0 de 0 a 4 y vuelta: 0 1 2 3 4 3 2 1
+C 0x0CC8 sus cinco dibujos
+C 0x0CD3 cada cuatro cuadros
+C 0x0CD8 los dos bits bajos a cero
+C 0x0CE1 un paso
+C 0x0CE4 la polilla tiene cuatro dibujos
+C 0x0CE9 hay polilla?
+C 0x0CF0 los demas, dos, y la mitad de rapido
+C 0x0CF5 la aranya
+C 0x0CFD el murcielago
+C 0x0D05 la serpiente
+L 0x0D0E pinta_bichos Los dibujos de todos, haya o no
+C 0x0D13 FF: todas las clases
+L 0x0D26 prepara_empuje El empuje va de 0 a 15, medio punto por cuadro
+C 0x0D36 empieza en 8: quieto en el aire
+L 0x0D3C empuje_a_ocho En el centro: ni sube ni baja
+L 0x0D3E pon_empuje Pone el empuje y su velocidad
+L 0x0D49 mueve_empuje De empuje a velocidad vertical
+C 0x0D4C 0: cae a 2 puntos por cuadro; de 4 a 11, quieto; 15: sube a 2
+C 0x0D52 la velocidad de la Y del heroe
+L 0x0D56 frena_empuje Al chocar en vertical el empuje no pasa de los topes 2 y 15
+C 0x0D5D al menos 2
+C 0x0D61 como mucho 15
+L 0x0D69 prepara_heroe Al empezar el nivel: entra por arriba en X = 3A y baja hasta Y = 40
+L 0x0D73 mete_heroe Entra por arriba y baja solo hasta la altura que toque
+C 0x0D75 entrando
+C 0x0D7C la Y, de 0 a 0x82
+C 0x0D82 hasta donde baja
+C 0x0D85 desde arriba del todo
+C 0x0D87 un punto por cuadro
+C 0x0D90 la X, de 8 a 0xE8
+C 0x0D96 quieta
+C 0x0D9B las mascaras de la pared
+L 0x0D9E prepara_movil Topes DE, valor A y velocidad B; en marcha
+L 0x0DB1 baja_heroe Mientras entra: hasta que llega a su altura
+C 0x0DB7 aun no
+C 0x0DB9 ya ha entrado
+C 0x0DBC quieto
+C 0x0DC2 con la energia aun llenandose, a esperar
+C 0x0DC4 si es otra vida, listo ya
+L 0x0DC7 mueve_y La Y del heroe en cada cuadro
+C 0x0DCA esta entrando
+C 0x0DD1 se esta hundiendo
+C 0x0DDD la altura de la balsa
+C 0x0DE3 ha subido: se baja de la balsa
+C 0x0DE8 choca con algo?
+C 0x0DED pues se queda donde estaba
+C 0x0DF8 y pierde el empuje
+C 0x0DFE altura buena
+L 0x0E02 mira_suelo Hay suelo bajo los pies? Solo se puede estar de pie en dos alturas
+C 0x0E05 en la balsa no
+C 0x0E0B la altura del suelo de la banda de arriba
+C 0x0E0F la de la banda de en medio
+C 0x0E16 el pie izquierdo
+C 0x0E1C los pies
+C 0x0E20 hay pared debajo?
+C 0x0E27 el derecho
+C 0x0E30 en el aire
+C 0x0E34 en el suelo, o en la balsa
+L 0x0E39 es_la_ultima La sala del minero?
+L 0x0E42 mueve_x La X del heroe en cada cuadro
+C 0x0E4A en la balsa va con ella
+C 0x0E5A no se esta parando
+C 0x0E61 solo se para en X que encajen con las columnas de pared
+C 0x0E66 y en una columna par
+C 0x0E77 se para aqui
+C 0x0E88 el dibujo de pie
+C 0x0E8D choca con algo?
+C 0x0E92 vuelve a la X de antes
+C 0x0EA2 la demostracion pone dinamita en cada pared que toca
+C 0x0EAA el que se estaba parando rebota
+C 0x0EAF y si es la sala del minero
+C 0x0EB7 en la banda de en medio
+C 0x0EBE la columna de la pared
+C 0x0EC2 el minero esta a la izquierda o a la derecha
+C 0x0EC9 al lado del minero?
+C 0x0ECD nivel hecho
+C 0x0ED0 al lado, por la derecha
+C 0x0ED4 nivel hecho
+C 0x0EDA X buena
+C 0x0EE1 el tentaculo, detras
+L 0x0EE5 choca_heroe Mira cuatro puntos del heroe: dos en la cabeza y dos en los pies. Acarreo si choca; si lo que toca quema, lo mata
+C 0x0EE8 el lado izquierdo
+C 0x0EEE la cabeza
+C 0x0EF5 el derecho
+C 0x0EFD los pies
+C 0x0F04 y el derecho
+C 0x0F07 no toca nada
+C 0x0F08 ha tocado
+C 0x0F0B bit 1: la pared de esta sala quema
+C 0x0F10 si no quema, da igual
+C 0x0F16 no lo mata
+C 0x0F1B volvera a salir en el mismo sitio
+C 0x0F22 por encima de 0x68, en el mismo sitio
+C 0x0F24 mas abajo, en la banda de abajo
+C 0x0F28 por encima de 0x27
+C 0x0F2A en la de arriba
+C 0x0F30 ningun bicho que quitar
+C 0x0F32 lo mata
+C 0x0F35 lo para
+C 0x0F44 es agua?
+C 0x0F47 se hunde
+C 0x0F4C volvera a salir en la banda de abajo
+C 0x0F51 lo mata
+C 0x0F58 acarreo: ha tocado
+L 0x0F5A que_hay Que hay en el punto X = C, Y = A. Acarreo si es pared
+C 0x0F5F el resto, para el laser
+C 0x0F64 a columnas de 0 a 39
+L 0x0F6C que_hay_a_la_altura Lo mismo con la columna ya sabida
+C 0x0F75 por encima de la pantalla
+C 0x0F79 cuenta como arriba
+C 0x0F7B el borde de arriba
+C 0x0F82 en la primera sala no se sale por arriba
+C 0x0F89 la capa del techo
+C 0x0F8C hasta 0x2E
+C 0x0F90 la de en medio
+C 0x0F93 hasta 0x58
+C 0x0F97 la del suelo
+C 0x0F9A hasta 0x80
+C 0x0FA1 desde la sala 10, debajo hay agua
+C 0x0FA6 puede quemar
+C 0x0FB4 agua
+L 0x0FBA a_columna De 256 puntos a 40 columnas
+C 0x0FBB entre cuatro
+C 0x0FBF y por la tabla: 1,6 columnas por cada 8 puntos
+L 0x1007 que_hay_antes Cuatro puntos a la izquierda, para seguir el rayo
+C 0x1009 el resto, otra vez entero
+L 0x101F que_hay_al_lado Nueve puntos a la derecha: el otro lado del heroe
+L 0x102A mira_columna El bit de la columna A en la capa HL
+C 0x102D fuera de las 40: libre
+C 0x1032 cuantos bits girar
+C 0x1034 cuatro columnas por byte
+C 0x103D hasta el acarreo
+L 0x1042 sale_por_arriba A la sala anterior, por abajo
+C 0x1045 a la sala anterior
+L 0x1047 sale_por_abajo A la sala siguiente, por arriba
+C 0x104B hundiendose no
+C 0x104E la dinamita que quede hace ya sus destrozos
+C 0x1053 arriba del todo
+L 0x1058 sale_por_la_izquierda A la sala que diga el bit 0 de 0xC294
+L 0x105E sale_por_la_derecha
+C 0x1063 si el nivel sigue por este lado, a la siguiente; si no, a la anterior
+C 0x106E una mas
+C 0x1074 una menos
+C 0x107A la monta
+C 0x107F desde donde entra ya es sitio bueno
+L 0x108C al_principio Lo pone un punto despues del tope bajo
+L 0x1094 al_final Lo pone un punto antes del tope alto
+L 0x109C prepara_vaivenes Los dos vaivenes de los bichos: 0 a 12 y 0 a 32
+L 0x10AD prepara_vaiven
+C 0x10B3 los dos empiezan en 4
+C 0x10B8 21 entre 64, 32 o 16 puntos por cuadro
+L 0x10B8 vaiven_sube
+L 0x10BA vaiven_pon
+C 0x10BD lo que toque por el nivel
+L 0x10C1 vaiven_baja
+L 0x10C5 para_todo Los nueve moviles, quietos
+C 0x10C9 nueve
+C 0x10CE el siguiente
+L 0x10D6 para_partida Todo quieto y sin laser
+C 0x10E1 el tentaculo sigue si es el que lo ha pillado
+L 0x10F6 nivel_hecho El heroe ha llegado al minero
+C 0x1100 de pie
+C 0x1103 el minero levanta los brazos
+C 0x1106 y a contar la energia
+L 0x1109 llena_energia La energia sube de 0 a 103, punto y medio por cuadro
+C 0x1121 con su ruido
+L 0x1124 vacia_energia Y al salvar al minero baja, dando puntos
+C 0x112C no queda
+C 0x112E el pitido
+C 0x1131 0,625 puntos por cuadro
+L 0x113A energia_agotada Se ha vaciado: en la partida, muerte; en el recuento, la dinamita
+C 0x1141 en juego: se acabo el tiempo
+C 0x1147 dentro de 14 cuadros, el primer cartucho
+L 0x114D energia_llena
+C 0x114D calla
+L 0x1153 listo Todo dispuesto; la partida arranca con la primera tecla
+C 0x1158 la demostracion no espera
+C 0x115E por si ya hay algo pulsado
+C 0x1167 en la demostracion el laser va siempre encendido
+L 0x1170 arranca_partida Echa a andar la energia, el empuje y los bichos
+C 0x1177 5 entre 256 por cuadro: 5.273 cuadros, 88 segundos
+C 0x1184 el empuje
+C 0x1187 los vaivenes
+C 0x1198 y el tentaculo
+L 0x11A1 mueve_energia Cada vez que baja o sube un punto: pinta la barra y, en el recuento, suma puntos
+C 0x11A7 en la partida no
+C 0x11AD y subiendo tampoco
+C 0x11AE el nivel
+C 0x11B1 cuanto vale en cada nivel cada punto de energia que baja
+C 0x11B7 la cifra baja son las centenas
+C 0x11BA y la alta, las decenas
+L 0x11D5 pon_valor Valor A, sin fraccion y con los topes mirados
+L 0x11E2 pon_topes D el bajo y E el alto
+L 0x11E9 pon_velocidad_movil Velocidad D entre 2 elevado a E
+C 0x11EF los bits 0 a 3
+L 0x11F6 para_movil
+L 0x11FB arranca_movil
+L 0x1200 ajusta_a_topes No deja pasar de los topes; C = 10 en el bajo, 20 en el alto
+C 0x1205 por encima?
+C 0x120D justo en el tope alto
+C 0x1213 por debajo?
+C 0x1217 en el bajo
+L 0x121D apunta_topes Guarda C en los bits 4 y 5
+L 0x1227 mueve_movil Suma la velocidad al valor y llama a sus rutinas
+C 0x122A en 16 bits
+C 0x122F sin dividir
+C 0x1234 la mitad, con signo
+C 0x123A fraccion y valor
+C 0x123D el valor de antes
+C 0x1240 suma
+C 0x1242 se ha pasado de 0 o de 255?
+C 0x124B hacia abajo
+C 0x124D se queda en cero
+C 0x1251 o en 255
+C 0x125B los topes de antes
+C 0x1260 los de ahora
+C 0x1263 solo si acaba de llegar
+C 0x1266 se ha movido?
+C 0x126B la primera rutina, si se ha movido
+C 0x126E la segunda, al llegar al tope bajo
+C 0x1273 la tercera, al llegar al alto
+L 0x127B rutina_si Lee la siguiente rutina de la tabla y la llama si no hay cero
+C 0x1285 nada
+C 0x128B la llama
+L 0x1294 salta_a_DE Mete DE en la pila y "vuelve" a ella
+L 0x1296 mueve_todos Los nueve moviles
+C 0x1296 nueve
+C 0x129C sus rutinas
+C 0x12A4 en marcha?
+C 0x12A9 seis bytes cada movil y cada terna de rutinas
+B 0x12B3 ===== TAREAS DE PINTAR =====
+L 0x12B3 tareas Una o dos tareas de pintar por cuadro, si estan pedidas
+C 0x12B6 pintar la sala
+C 0x12BA apunta si toca
+C 0x12C0 la hace
+C 0x12C4 ya no hace falta repintar la banda
+C 0x12CC repintar la banda de en medio
+C 0x12D7 los colores
+C 0x12E2 y sobra el parpadeo
+C 0x12EA el parpadeo
+C 0x12F5 encender la pantalla
+L 0x12FE salta_a_HL Borra el pedido y salta
+C 0x1300 las seis tareas estan en src/hero.entries
+L 0x1301 pide_encender
+L 0x1307 enciende Registro 1: pantalla encendida, 16 KB, interrupciones y sprites de 16x16
+L 0x130E tarea_agua El agua, si este cuadro no se ha pintado la sala
+C 0x1316 la rutina
+L 0x131F pide_sala
+L 0x1325 pinta_sala La sala entera: 17 filas de 32 caracteres
+C 0x1325 el destello, fuera
+C 0x132C la fila de arriba, con la capa del techo
+C 0x1334 los caracteres E0 en adelante
+C 0x1339 las tres capas, a caracteres
+C 0x133C la banda de arriba
+C 0x1348 la de en medio
+C 0x1354 la de abajo
+C 0x135B la fila de abajo, con la capa del suelo
+C 0x1366 el minero
+C 0x1369 y la pared que se rompe
+L 0x136C prepara_tiras Las tres capas como tiras de 32 caracteres; la primera y la ultima, repetidas
+C 0x1372 sin sumar nada
+C 0x137C la de arriba tambien hace de vecina
+C 0x137E la de en medio
+C 0x1386 y la de abajo
+L 0x1394 pinta_banda Cinco filas; IX es su tira, y a 32 bytes estan la de arriba y la de abajo
+C 0x139B cada fila
+C 0x139D 32 caracteres
+C 0x13A3 0: hueco
+C 0x13AB 1: pared entera
+L 0x13B3 pon_caracter
+C 0x13B7 cuenta el caracter
+C 0x13C0 a la pantalla
+C 0x13C8 cinco filas
+L 0x13CD caracter_borde De 2 a 5: un lado de la pared
+C 0x13D0 sala que quema
+C 0x13D7 su banda es la de en medio
+C 0x13E0 la primera fila
+C 0x13E4 la ultima
+C 0x13EC encima hay hueco: borde de arriba
+C 0x13FB la pared que quema pone borde en las de al lado
+C 0x1406 debajo hay hueco: borde de abajo
+C 0x141D el borde de arriba
+C 0x1423 fuera el 0 y el 1
+C 0x1428 los caracteres 19 en adelante
+C 0x142D el borde de abajo
+C 0x1432 los lados
+C 0x1437 cinco filas por lado
+C 0x144E los lados de la pared que quema
+C 0x1451 caracteres 27 en adelante
+L 0x1485 caracter_hueco El fondo
+C 0x148A las tres primeras miran arriba
+C 0x148F las dos ultimas, abajo
+C 0x1492 pared entera al lado: sombra
+C 0x149A los 32 sitios de la sombra
+C 0x14A3 caracteres 0C en adelante
+C 0x14A8 las motas salen de los bytes del propio programa, desde 0x1000
+C 0x14BD menos de 3: una mota
+C 0x14C1 casi siempre, nada
+C 0x14C2 caracteres 16, 17 y 18
+L 0x1567 caracter_pared La pared entera: igual que los lados, con otras tablas
+C 0x156A sala que quema
+C 0x1576 la primera fila
+C 0x157C la ultima
+C 0x15B7 borde de arriba
+C 0x15BD se repite cada 32
+C 0x15C5 borde de abajo
+C 0x15CB al reves
+C 0x15D2 los tres dibujos de abajo
+C 0x15D7 piedra
+C 0x15E6 la que quema
+L 0x174D sitio_de_banda Un sitio de la tabla de 160, corrido ocho por banda
+C 0x175B solo se corre la columna
+L 0x1765 tira_de_capa Diez medios bytes a 32 caracteres, tres por cada medio byte
+C 0x176C desde la segunda columna
+C 0x1773 por tres
+C 0x177B que tres trozos
+C 0x177F si el primero es pared, mira al vecino de la izquierda
+C 0x1785 mas el de base
+C 0x178F si el tercero es pared, mira al de la derecha
+C 0x179B treinta
+C 0x179F la ultima se repite
+C 0x17A5 y la primera
+L 0x17AD borde_izquierdo Pared entera si sigue por la izquierda; si no, un lado
+C 0x17B2 en la punta, entera
+C 0x17B8 5: el lado izquierdo
+L 0x17BB borde_derecho Lo mismo por la derecha
+C 0x17C6 4: el lado derecho
+L 0x17F9 pide_banda
+L 0x17FF repinta_banda La banda de en medio otra vez, para la pared que se cierra
+C 0x1802 si el heroe esta muriendo
+C 0x1805 tambien su mascara
+L 0x1822 mueve_agua Pide mover el agua cada cuatro cuadros
+L 0x1834 pide_agua
+L 0x183A pinta_agua La fila de abajo, con el agua corrida
+L 0x1843 pinta_borde Una fila de borde: cuatro variantes que van cambiando de columna en columna
+C 0x1849 la de arriba no tiene agua
+C 0x1853 en esta sala no hay
+C 0x1859 hacia el otro lado
+C 0x185B cada cuatro cuadros
+C 0x1866 los lados
+C 0x186A cuentan como pared entera
+C 0x1870 cada ocho columnas cambia de sentido
+C 0x1879 una variante mas
+C 0x187B una menos
+C 0x1881 0 1 2 3 3 2 1 0
+C 0x1884 cuatro caracteres por variante
+L 0x188E fila_a_vram La fila de la memoria intermedia a IY; IY pasa a la siguiente
+L 0x189A pinta_pared La pared que se rompe: dos columnas de cinco caracteres
+C 0x189D la columna
+C 0x18A7 seis puntos por columna, mas ocho
+C 0x18AD y encajada a cuatro
+C 0x18B2 a caracteres
+C 0x18B8 la primera fila de la banda de en medio
+C 0x18BF la columna izquierda rota?
+C 0x18CA la derecha?
+C 0x18D4 cuantas rotas
+C 0x18DC una
+C 0x18E1 ninguna
+C 0x18E4 mitad izquierda
+C 0x18E7 y derecha
+C 0x18F1 las dos: fondo
+L 0x18FD elige_mitad Dos juegos, segun si empieza en mitad de un caracter
+L 0x193A pinta_columna Cinco caracteres hacia abajo
+C 0x194A la fila siguiente
+C 0x1954 la columna siguiente
+L 0x1956 descomprime_a_vram Descomprime HL y lo copia a la VRAM; quedan listos para el siguiente
+L 0x195C pinta_olas Los 16 caracteres del agua o de la lava
+L 0x196B dibuja_ola Cuatro caracteres: un mismo dibujo con unas filas quitadas
+C 0x196D cuatro bytes base
+C 0x1978 el byte
+C 0x1979 esta fila se ve?
+C 0x197D no
+B 0x1B48 ===== GRAFICOS Y COLORES =====
+L 0x1B48 carga_graficos Descomprime todos los caracteres y sus colores. Los sprites van aparte
+C 0x1B48 el primer tercio
+C 0x1B54 el segundo, iguales
+C 0x1B60 el minero y el rotulo
+C 0x1B84 el minero, del reves
+C 0x1BC4 los colores del minero
+C 0x1BCA ocho veces los mismos 16
+C 0x1BD5 el marcador: cifras, iconos y letras
+C 0x1BE4 sus colores
+C 0x1BF3 el panel, filas 17 a 23
+C 0x1BFC el agua, en el ultimo tercio
+L 0x1C4C prepara_parpadeo 48 bytes de rojo oscuro y 48 de rojo
+L 0x1C5B pide_parpadeo
+L 0x1C61 parpadea Seis caracteres de la pared que mata cambian de color en los dos tercios
+C 0x1C68 oscuro
+C 0x1C6A claro
+L 0x1C79 pide_colores Elige los colores de la sala y los pide
+L 0x1C82 pide_tarea_colores
+L 0x1C88 pinta_colores
+L 0x1C94 elige_colores Cuatro juegos de colores, uno por nivel y vuelta; con la lampara apagada, casi todo negro
+C 0x1C97 cuatro juegos
+C 0x1CAC encendida
+C 0x1CAE a oscuras
+C 0x1CB6 no hay explosion
+C 0x1CC2 la explosion alumbra la sala
+C 0x1CCE el color de la pared
+C 0x1CDB si quema, lo pone el parpadeo
+L 0x1CED colores_fondo Paredes y fondo de los dos tercios
+C 0x1CF8 con luz
+C 0x1CFB a oscuras, casi todo igual
+L 0x1D36 colores_borde Los bordes, segun queme o no
+C 0x1D40 quema
+C 0x1D53 el otro rojo
+L 0x1D80 colores_techo La fila de arriba
+L 0x1D8F colores_suelo La fila de abajo: pared, agua o lava
+C 0x1D92 desde la sala 10
+C 0x1D97 o en la del minero
+C 0x1DA7 los colores del nivel, que el agua se ve a oscuras
+C 0x1DB4 lampara apagada
+C 0x1DBF y dinamita estallando
+L 0x215A pinta_grupos Lee una direccion de color y parejas (cuantos caracteres, que grupo de ocho bytes) hasta un cero, en los dos tercios
+C 0x216B cuantos
+C 0x2174 ocho bytes por grupo
+C 0x217D uno
+C 0x2184 por donde va
+C 0x218B el segundo tercio, 0x800 mas alla
+C 0x218E otra vez
+L 0x21A2 rotulo_rojo El pie, en rojo para la demostracion
+L 0x21A7 rotulo_blanco El pie, en blanco para la partida
+C 0x21AA los colores de las letras
+L 0x225E pinta_activision "ACTIVISION" en la ultima fila
+L 0x2267 pinta_game_over Las dos filas del rotulo final
+L 0x2279 pinta_minero Cuatro caracteres, al lado que diga la columna de la pared
+C 0x2280 columna menor que 20: a la izquierda
+C 0x2284 mirando a la izquierda
+C 0x228A mirando a la derecha
+C 0x2297 en juego
+C 0x229A salvado: con los brazos en alto
+C 0x22A5 la fila de abajo
+L 0x22AB pinta_dos_caracteres C y C + 2
+L 0x2394 mensajes Los cuatro mensajes de la demostracion, letra a letra
+C 0x239D la pantalla de FIN no los lleva
+C 0x23A2 el paso
+C 0x23AD cuatro mensajes
+C 0x23B7 al empezar
+C 0x23BC diez cuadros de espera
+C 0x23BF una letra cada dos cuadros
+C 0x23C2 32 letras
+C 0x23CC el mensaje
+C 0x23D6 la letra
+C 0x23DF su sitio en la fila 23
+L 0x23E9 borra_mensaje La linea en blanco
+L 0x23F5 sube_sprites 57 bytes: 14 sprites y el fin de lista
+B 0x2406 ===== EL HEROE =====
+L 0x2406 hunde_heroe Le borra filas de abajo arriba conforme se hunde
+C 0x2409 por debajo de 0x89
+C 0x2412 ya no queda nada
+C 0x2416 el dibujo del cuerpo
+C 0x241B las piernas
+C 0x2424 las dos mitades de una fila
+C 0x242C el otro color
+L 0x2436 hacia_donde_mira 0 derecha, 7 izquierda; en la balsa, hacia donde vaya ella
+C 0x2442 a la derecha
+C 0x2445 a la izquierda
+L 0x2448 baja_de_la_balsa
+C 0x2454 ya no va en ella
+C 0x245A la balsa se queda parada
+L 0x2464 sube_a_la_balsa Solo si esta bajando
+C 0x246C sube: no
+C 0x2473 la altura de la balsa
+C 0x247C la balsa echa a andar
+L 0x247F helice_quieta
+L 0x2484 mueve_helice Gira en el aire y al andar
+C 0x2487 en juego
+C 0x2493 parada
+C 0x249B el ruido de la helice
+C 0x24A5 en el suelo no suena
+C 0x24B1 en la balsa, parada
+C 0x24B9 al andar, un paso cada ocho cuadros
+C 0x24C1 en el aire, uno cada dos
+C 0x24D6 entrando o muriendo no se toca
+C 0x24D7 los dos bytes
+C 0x24DA la fila 8 del dibujo 1
+C 0x24E4 y del dibujo 2
+L 0x24EB dibujo_helice DE = las aspas, cuatro pasos por lado
+C 0x24F4 mirando a la izquierda, los otros cuatro
+L 0x2506 mueve_piernas Cinco dibujos, uno cada cuatro cuadros
+C 0x2512 parado
+C 0x2517 acaba de despegar o de tocar suelo
+C 0x2528 en el aire o en la balsa no anda
+C 0x252D cada cuatro cuadros
+C 0x2536 cinco por cuatro
+L 0x253F dibuja_piernas
+C 0x2550 mirando a la derecha
+C 0x254A a la izquierda
+L 0x2556 apunta_hecho Marca en 0xC282 lo hecho en la sala: B = 5 y 4 la pared, 3 y 2 los bichos, 1 la lampara
+C 0x2557 la lampara
+C 0x255F desde la 11 ese puesto es de la balsa o del tentaculo: no se apunta
+C 0x2565 el bit
+C 0x256C lo de esta sala
+L 0x257B mira_hecho Z si aun no se ha hecho B en esta sala
+C 0x2586 hasta el bit 5
+L 0x258F toca_al_heroe Algo toca el cuerpo del heroe?
+C 0x2598 los tres bichos
+C 0x259C se lleva por delante al que toca
+C 0x259F sale en el mismo sitio
+C 0x25A5 aranya, murcielago, polilla o serpiente
+C 0x25AD la balsa: se sube
+C 0x25B7 la lampara: se apaga
+C 0x25BA el tentaculo
+C 0x25BF lo hunde
+C 0x25C1 volvera a salir en la banda de abajo
+L 0x25C8 muere_sin_energia
+C 0x25CE 105 cuadros
+C 0x25D3 el dibujo del heroe muerto
+L 0x25D9 muere A = el bicho que lo ha matado, o 0
+C 0x25DC 105 cuadros
+C 0x25E1 brazos en alto
+C 0x25F1 no se hunde
+C 0x25F8 baja un cuarto de punto por cuadro
+L 0x2609 quita_a_todos
+L 0x2617 quita_bicho Esconde el bicho 0xC25E
+C 0x261C el 4 no existe
+C 0x2621 al reves
+C 0x2627 cuatro bytes cada uno
+C 0x262E Y = E2: fuera de la pantalla
+L 0x2634 una_vida_menos Acarreo si no quedaba ninguna
+L 0x2644 sin_vidas
+L 0x2646 fin_de_partida GAME OVER y dos segundos quieto
+C 0x264B 120 cuadros
+C 0x2655 de vuelta a la demostracion
+C 0x265C el rotulo
+C 0x2665 sin bichos
+L 0x266B vuelve_a_salir Tras la muerte: otra vida en la misma sala, o el nivel entero si se acabo la energia
+C 0x2671 no quedaban
+C 0x2677 sin energia: el nivel desde el principio
+C 0x2682 la banda por cinco por ocho, mas 0x20
+C 0x2695 entra volando
+C 0x269F con los pies en el suelo
+C 0x26A1 sale ocho puntos mas arriba
+C 0x26BD y sin tentaculo
+C 0x26C7 entra por arriba
+L 0x26CA dinamita_y_bichos La explosion contra los tres bichos
+L 0x26D0 laser_y_bichos El rayo contra los tres bichos
+C 0x26D9 apagado
+L 0x26DE mata_bicho 50 puntos y su rotulo; a la lampara la apaga
+C 0x26E2 no volvera a estar
+C 0x26E8 la lampara no da puntos: se queda a oscuras
+C 0x26EA del 3 al 1, a 0 y 4
+C 0x26F8 "50"
+C 0x2704 24 cuadros
+C 0x2707 la serpiente
+C 0x270C el rotulo, donde la cabeza
+C 0x2713 50 puntos
+L 0x2719 apaga_lampara
+C 0x2722 los colores
+L 0x2725 busca_choque El sprite IX contra los tres de los bichos; acarreo y B = cual
+C 0x2729 tres
+C 0x272E ese
+C 0x2732 dos sprites cada uno
+L 0x2738 se_tocan Dos cajas, cada una con el tamano de su dibujo
+C 0x273D pintando la sala, no
+C 0x2745 escondido
+C 0x2754 la caja del bicho
+C 0x275E la del otro
+C 0x2767 en vertical
+C 0x276B y en horizontal
+L 0x2777 distancia_menor Acarreo si la distancia es menor que la suma de los dos medios lados
+C 0x277A negativo: este dibujo no choca con nada
+C 0x2781 su centro
+C 0x2786 menos el otro
+C 0x278C sin signo
+L 0x2790 no_choca
+L 0x2794 apaga_laser
+C 0x2795 y su sonido
+L 0x279B enciende_rayo
+C 0x27A0 desde la mano
+B 0x27A6 ===== LOS SPRITES =====
+L 0x27A6 coloca_sprites Heroe, bichos, laser y dinamita en la lista de sprites
+C 0x27AD 24 puntos mas arriba que la altura
+C 0x27B0 la X
+C 0x27B6 el cuerpo: dos sprites
+C 0x27B9 las piernas, 16 mas abajo
+C 0x27C0 los tres bichos
+C 0x27CA cada uno
+C 0x27D0 su fila en la tabla de formas
+C 0x27D6 dos sprites
+C 0x27E3 E2: escondido
+C 0x27E7 laser apagado
+C 0x27E9 disparando, la mitad del cuerpo se esconde para no pasar de cuatro sprites por linea
+C 0x27EC el cuerpo
+C 0x27F5 dos puntos a la derecha
+C 0x27FB su forma
+C 0x2802 la otra si mira a la izquierda
+C 0x280F la dinamita
+C 0x2818 menos de 17 cuadros: el rotulo o la explosion
+L 0x2829 alcance_laser Que trozo del rayo se ve: hasta la pared y con el hueco que corre
+C 0x2845 la altura de la mano
+C 0x284C mira tambien si quema la pared
+C 0x2852 al salir de la mano
+C 0x2858 hacia la izquierda
+C 0x285B el lado de la mano
+C 0x286B en el primer paso
+C 0x2878 se quita el otro
+L 0x2887 pinta_laser Los dos bytes del rayo, en el dibujo 35
+L 0x2891 pinta_heroe El dibujo del heroe, recortado contra la pared
+C 0x2895 solo mientras entra
+C 0x28A7 cuerpo a la derecha
+C 0x28AD las piernas
+C 0x28B8 a la izquierda
+C 0x28C9 muerto
+C 0x28D1 la helice que toque
+C 0x28DC el primer color
+C 0x28E6 el segundo
+L 0x28F0 sube_heroe Los cuatro dibujos del heroe
+L 0x28F8 borra_heroe
+L 0x2903 recorta Quita de 16 filas lo que quede detras de la pared
+C 0x2907 por encima de la pantalla
+C 0x290F la banda de arriba
+C 0x2939 la siguiente
+L 0x293F mascaras_pared Las mascaras de la banda de arriba y de la de en medio en la X del heroe
+C 0x2943 la banda de arriba
+C 0x2950 la de en medio
+L 0x295A mascara_de_fila Que puntos de los 16 desde C no son pared, a la altura A
+C 0x2961 desde el final
+C 0x2967 un bit de guarda
+C 0x296C cuatro puntos a la izquierda
+C 0x2972 es para el laser?
+C 0x2978 el rayo choca
+C 0x297D y quema la pared
+C 0x2982 el punto
+C 0x2986 cuantos quedan de esta columna
+C 0x2998 el bit de guarda ha salido: ya estan los 16
+L 0x2999 quema_pared Un paso mas en la columna de la pared que toca el rayo
+C 0x299D solo en la banda de en medio
+C 0x29A8 su columna
+C 0x29B1 o la siguiente
+C 0x29B7 la izquierda ya esta rota?
+C 0x29C2 pues la derecha
+L 0x29CB coloca_objeto De una cosa (Y, X y cuenta) y su forma, a dos sprites
+C 0x29D2 escondida
+C 0x29E4 0, quieta; si no, a que movil sigue en vertical
+C 0x29FF en horizontal, y de que lado
+C 0x2A08 el dibujo
+C 0x2A10 el segundo, el siguiente
+C 0x2A18 color 0: la mascara de la serpiente
+C 0x2A28 con cuenta
+C 0x2A33 la cosa siguiente
+L 0x2A36 gasta_cuenta El rotulo dura lo que diga la cuenta
+L 0x2A40 al_otro_lado Mirando a la izquierda, por el otro lado
+L 0x2A45 tapa_serpiente Un sprite del color de la pared, quieto, que tapa a la serpiente metida
+C 0x2A4C el color de su banda
+C 0x2A54 el medio byte alto
+L 0x2A5E elige_color A oscuras, los que tengan el bit 7 salen grises
+C 0x2A67 encendida
+C 0x2A6A la lampara, siempre
+C 0x2A71 la explosion los alumbra
+C 0x2A74 gris
+L 0x2A7D valor_de_movil El valor del movil A
+L 0x2A86 pon_sprites Y X en C sprites seguidos
+L 0x2A9A dibuja_muerto
+L 0x2AA1 dibuja_postura El cuerpo y las piernas segun hacia donde mire y lo que haga
+C 0x2AAB a la derecha
+C 0x2AA5 a la izquierda
+C 0x2AB2 volando
+C 0x2AD3 de pie
+C 0x2ACD andando
+L 0x2AE3 colores_heroe Dibujo y color de los cuatro sprites del heroe
+L 0x2AF5 espejo Da la vuelta a los dibujos de 16x16 de la memoria intermedia
+C 0x2AF9 de 32 en 32 bytes
+C 0x2B08 la otra mitad
+C 0x2B0E cambia una por otra
+L 0x2B24 pon_dibujo El dibujo A de la lista HL a su sitio en la tabla de sprites
+C 0x2B26 a que sprite
+C 0x2B2A la direccion
+C 0x2B32 por ocho
+C 0x2B3E la tabla de sprites
+L 0x2B49 pon_dos_bytes D en la columna izquierda del dibujo y E en la derecha
+L 0x2B61 carga_sprites Los colores del heroe y los diez dibujos fijos
+C 0x2B6A diez
+C 0x2B77 y los de los bichos
+B 0x2CB3 ===== LA SALA =====
+L 0x2CB3 coloca_cosas De los tres primeros bytes de la sala, tres cosas: arriba la lampara, las otras dos bichos
+C 0x2CBF abajo, en 0x63
+C 0x2CC5 la de arriba siempre es la lampara
+C 0x2CCA aranya, murcielago, polilla o serpiente
+C 0x2CCF por siete: su fila en la tabla de formas
+C 0x2CD7 la columna
+C 0x2CD9 menos de 4 o mas de 35: no hay
+C 0x2CE5 seis puntos por columna, mas ocho
+C 0x2CF8 la serpiente se mira 12 puntos mas alla
+C 0x2D05 si cae en la pared, no hay
+C 0x2D12 escondida
+C 0x2D1D la siguiente, 40 puntos mas arriba
+C 0x2D23 sin dinamita
+C 0x2D2D con luz
+C 0x2D36 la balsa
+C 0x2D48 el tentaculo
+C 0x2D5E lo de abajo, dos puntos mas arriba
+C 0x2D68 murcielago
+C 0x2D6C o polilla
+C 0x2D71 tres puntos mas abajo
+C 0x2D7E la lampara, dos mas arriba
+C 0x2D82 ya se habia apagado?
+L 0x2D8E apunta_clase El bit A de 0xC27F
+L 0x2DA3 lee_sala Los ocho bytes de la sala, uno de cada plano de 256
+C 0x2DA7 las salas 11 en adelante
+C 0x2DAE ni techo abierto ni nada
+C 0x2DB8 la primera: abierta en medio del techo
+C 0x2DC9 la ultima sala del nivel
+C 0x2DCC la primera
+C 0x2DD2 los ocho planos
+C 0x2DE1 256 salas
+C 0x2DE7 el quinto: su suelo
+C 0x2DF2 el septimo: la otra mitad
+C 0x2DFB la primera sala
+C 0x2E03 su pared, siempre en la columna 15
+L 0x2E0A techo_de_la_sala El techo es el suelo de la sala de antes
+C 0x2E0E en la primera no
+C 0x2E12 desde la 11 tampoco
+C 0x2E14 el byte de la sala anterior
+L 0x2E25 cierra_pared La pared que se abre y se cierra, ocho pasos de ocho cuadros
+C 0x2E36 sin partida en marcha se queda abierta, y ya no se mueve
+C 0x2E41 cada ocho cuadros
+C 0x2E45 el paso
+C 0x2E4D 0F 1F 3F 7F FF 7F 3F 1F
+C 0x2E59 la capa de nuevo
+C 0x2E62 pide pintarla
+C 0x2E65 ha pillado al heroe?
+C 0x2E6E si se estaba cerrando
+C 0x2E71 se vuelve a abrir
+L 0x2E79 abre_capa De dos bytes, cinco medios bytes; el borde siempre es pared
+C 0x2E7A el borde
+C 0x2E84 el otro byte va del reves
+L 0x2E90 dale_la_vuelta Los ocho bits de A, al reves
+L 0x2E9C dos_medios Un byte en dos medios
+C 0x2E9D el medio alto
+C 0x2EA1 el medio bajo
+C 0x2EA5 lo deja como estaba
+L 0x2EA9 mitad_reflejada La mitad derecha es la izquierda en un espejo
+C 0x2EAA el ultimo
+C 0x2EAD cinco
+C 0x2EB7 del reves
+L 0x2EC4 mitad_maciza La mitad derecha, toda pared: el techo de la primera sala
+L 0x2ED4 mitad_repetida La mitad derecha es igual que la izquierda
+L 0x2EE4 cierra_izquierda
+L 0x2EE8 cierra_derecha
+L 0x2EEF abre_lado Quita el borde: desde la sala 10 se pasa de lado
+C 0x2EFA la columna de la pared
+C 0x2F02 0: no hay
+C 0x2F09 abierto
+L 0x2F0C cierra_lado Con la columna en una punta, la pared va en el borde
+C 0x2F14 la izquierda
+C 0x2F18 la derecha
+L 0x2F1D pon_pared Mete o quita la pared que se rompe en la capa de en medio y la pinta
+C 0x2F20 en que columna
+C 0x2F23 fuera de 4 a 35, no hay
+C 0x2F2D la de la izquierda
+C 0x2F33 entera
+C 0x2F35 y la de la derecha
+C 0x2F3A hasta que no esten rotas las dos, tapan
+C 0x2F3E la segunda columna
+L 0x2F46 pon_columna Una columna: Z la pone, NZ la quita
+C 0x2F50 cuatro por byte
+C 0x2F5B el bit
+C 0x2F60 fuera
+C 0x2F66 o dentro
+L 0x2F6C prepara_sala Todo lo de la sala: capas, cosas y lo que tiene de especial
+C 0x2F84 por ahora, con agua
+C 0x2F8C la del minero lleva agua o lava
+C 0x2F90 desde la 10, tambien
+C 0x2F93 las demas, no
+C 0x2F9C toda la banda cerrada menos el centro
+C 0x2FA4 y que ademas quema
+C 0x2FAB empieza abierta
+C 0x2FBA el suelo todo agua
+C 0x2FC7 desde la sala 11
+C 0x2FCE y el nivel 9
+C 0x2FD5 otro suelo
+C 0x2FE9 y el nivel 11
+C 0x2FF6 la capa del techo
+C 0x2FFF en la primera sala
+C 0x300D la de en medio
+C 0x3018 desde la sala 10 no hay borde
+C 0x3022 bit 0: las dos mitades iguales o en espejo
+C 0x3034 la del suelo
+C 0x303D y las cosas
+L 0x3040 rompe_pared La dinamita contra la pared: 75 puntos si rompe algo
+C 0x3043 ya estaba rota
+C 0x3049 su columna
+C 0x3058 seis puntos por columna
+C 0x305D el centro de la izquierda
+C 0x3064 la derecha, seis mas alla
+C 0x306E ha roto algo?
+C 0x3071 la quita
+C 0x3074 menos destello
+C 0x307A falta la otra mitad
+C 0x3080 el heroe ha muerto: sin puntos
+C 0x3082 "75"
+C 0x3087 75 puntos
+L 0x308D pared_rota NZ si estan rotas las dos columnas
+L 0x3097 rompe_columna La rompe si la dinamita esta a menos de 22 puntos
+C 0x309E sin signo
+C 0x30A0 22 puntos
+C 0x30A7 la izquierda
+C 0x30AF o la derecha
+L 0x30B7 explosion_sin_puntos La cuenta de la explosion
+L 0x30BD quita_muertos A los bichos ya matados les borra la columna
+C 0x30C7 sin columna no hay bicho
+C 0x30D4 el de en medio
+D 0x0000 0x0004 cabecera "AB" y la direccion de INIT, 0x0041
+D 0x0004 0x0010 relleno_0004 Doce ceros
+F 0x0004 12
+D 0x0010 0x0024 t_lentitud Entre 2 elevado a cuanto se divide la velocidad de los bichos en cada uno de los 20 niveles
+F 0x0010 20
+D 0x0024 0x0038 t_rumbo_demo Hacia donde va la demostracion en cada sala de los niveles 1 a 4 (2 derecha, 8 izquierda)
+F 0x0024 2,4,6,8
+D 0x003B 0x0041 t_registros Los registros 2 a 7 del VDP: nombres 0x1800, colores 0x2000, caracteres 0x0000, atributos 0x1C00, sprites 0x3800, fondo negro
+F 0x003B 6
+D 0x0428 0x0430 t_rutinas_mando Las cuatro rutinas de los mandos: fuego, segundo boton, direccion y teclas
+F 0x0428 w4
+D 0x0581 0x0586 t_nivel_opcion En que nivel empieza cada opcion: 1, 5, 9, 13 y 17
+F 0x0581 5
+D 0x0628 0x0631 t_mandos Que variable (desde 0xC007) mira cada rutina, dos por rutina
+F 0x0628 8,1
+D 0x070E 0x071E t_bits_mando De las direcciones del mando a las del juego: 1 arriba, 2 derecha, 4 abajo, 8 izquierda
+F 0x070E 16
+D 0x071E 0x072E t_bits_teclado De las flechas a las direcciones del juego
+F 0x071E 16
+D 0x080A 0x080D r_millon Comprimido: seis signos de admiracion
+F 0x080A 3
+D 0x083F 0x0843 r_pro Comprimido: los dos caracteres de "PRO"
+F 0x083F 4
+D 0x09F6 0x09FA t_temblor_muerte Lo que se le quita al volumen en el tono de la muerte
+F 0x09F6 4
+D 0x0A27 0x0A37 t_mecha Lo que se le quita al volumen de la mecha, un valor por cuadro
+F 0x0A27 16
+D 0x0A8C 0x0A8F t_helice Lo que se le quita al volumen de la helice, tres pasos
+F 0x0A8C 3
+D 0x0B18 0x0B20 t_tonos_laser Los cuatro tonos del laser: 407, 304, 513 y 257 Hz
+F 0x0B18 w4
+D 0x0BD6 0x0C0C t_rutinas_moviles De cada uno de los nueve moviles: rutina de cada cuadro, al llegar al tope bajo y al llegar al alto
+F 0x0BD6 w3
+D 0x0D16 0x0D26 t_empuje Del empuje, 0 a 15, a la velocidad vertical en octavos de punto: de 2 puntos por cuadro hacia abajo a 2 hacia arriba
+F 0x0D16 16
+D 0x0FC7 0x1007 t_columnas De X entre cuatro a la columna de pared, de 0 a 39
+F 0x0FC7 16
+D 0x11C1 0x11D5 t_puntos_nivel Puntos por cada punto de energia que quede, un byte por nivel: la cifra baja son centenas y la alta decenas
+F 0x11C1 20
+D 0x1455 0x1469 c_lados Los lados de la pared: cuatro clases por cinco filas
+F 0x1455 5
+D 0x1469 0x146D c_lados_arriba Los lados con hueco encima
+F 0x1469 4
+D 0x146D 0x1471 c_lados_abajo Los lados con hueco debajo
+F 0x146D 4
+D 0x1471 0x1485 c_lados_quema Los lados de la pared que mata
+F 0x1471 5
+D 0x14C7 0x1567 c_sombra La sombra junto a la pared, 160 sitios
+F 0x14C7 32
+D 0x15ED 0x168D c_piedra La piedra, 160 sitios
+F 0x15ED 32
+D 0x168D 0x16AD c_borde El borde de la piedra, 32 columnas; con 3 mas, el de abajo
+F 0x168D 32
+D 0x16AD 0x174D c_quema La pared que mata, 160 sitios
+F 0x16AD 32
+D 0x17C9 0x17F9 t_medio_byte Los tres trozos de cada medio byte de pared: 0 hueco, 1 pared, 2 a 5 lados
+F 0x17C9 3
+D 0x1908 0x191C c_pared_entera La pared que se rompe, entera: dos columnas de cinco, y otras dos para el otro encaje
+F 0x1908 5
+D 0x191C 0x1930 c_pared_media Con una de las dos columnas rota
+F 0x191C 5
+D 0x1930 0x193A c_pared_rota Rota del todo
+F 0x1930 5
+D 0x1989 0x198D t_olas_arriba Que filas se ven en cada variante del borde de arriba
+F 0x1989 4
+D 0x198D 0x1991 t_olas_abajo Y en las del agua
+F 0x198D 4
+D 0x1991 0x1A54 r_piedra_1 Comprimido: los primeros caracteres de las dos bandas
+F 0x1991 16
+D 0x1A54 0x1B48 r_piedra_2 Comprimido: los siguientes
+F 0x1A54 16
+D 0x1C07 0x1C49 r_pared_rompe Comprimido: la pared que se rompe, ocho caracteres
+F 0x1C07 16
+D 0x1C49 0x1C4C r_color_pared Comprimido: su color
+F 0x1C49 3
+D 0x1CE5 0x1CED t_paletas Los cuatro juegos de colores: niveles 1, 2, 3, 4 y vuelta a empezar
+F 0x1CE5 w4
+D 0x1D02 0x1D07 g_fondo_oscuras A oscuras: 39 caracteres con el grupo 1
+F 0x1D02 5
+D 0x1D07 0x1D36 g_fondo Que grupo de colores lleva cada caracter de pared y fondo
+F 0x1D07 2,2
+D 0x1D67 0x1D71 g_borde La pared que se rompe y los bordes, si no queman
+F 0x1D67 5
+D 0x1D71 0x1D80 g_borde_quema Lo mismo si queman
+F 0x1D71 5
+D 0x1D8A 0x1D8F g_techo Los 16 caracteres de la fila de arriba
+F 0x1D8A 5
+D 0x1DC6 0x1DDA g_suelo Los de la fila de abajo: pared, agua, agua con la explosion y agua a oscuras
+F 0x1DC6 5
+D 0x1DDA 0x1EA2 col_2 Colores de los niveles 2, 6, 10, 14 y 18: 25 grupos de ocho
+F 0x1DDA 8
+D 0x1EA2 0x1F6A col_1 Colores de los niveles 1, 5, 9, 13 y 17
+F 0x1EA2 8
+D 0x1F6A 0x2032 col_4 Colores de los niveles 4, 8, 12, 16 y 20
+F 0x1F6A 8
+D 0x2032 0x20FA col_3 Colores de los niveles 3, 7, 11, 15 y 19
+F 0x2032 8
+D 0x20FA 0x211A col_explosion La sala a oscuras, alumbrada por la dinamita
+F 0x20FA 8
+D 0x211A 0x213A col_oscuras La sala con la lampara apagada
+F 0x211A 8
+D 0x213A 0x214A col_quema_1 La pared que mata, rojo oscuro
+F 0x213A 8
+D 0x214A 0x215A col_quema_2 La pared que mata, rojo
+F 0x214A 8
+D 0x219C 0x219F r_letras_rojas Comprimido: 120 bytes de color B1
+F 0x219C 3
+D 0x219F 0x21A2 r_letras_blancas Comprimido: 120 bytes de color F1
+F 0x219F 3
+D 0x21B0 0x2243 r_game_over Comprimido: el rotulo "GAME OVER", 18 caracteres
+F 0x21B0 16
+D 0x2243 0x2248 r_color_game_over Comprimido: su color
+F 0x2243 5
+D 0x2248 0x2253 r_game_over_1 Comprimido: la fila de arriba del rotulo
+F 0x2248 11
+D 0x2253 0x225E r_game_over_2 Comprimido: la de abajo
+F 0x2253 11
+D 0x22BC 0x22FC r_minero Comprimido: el minero, sentado y con los brazos en alto
+F 0x22BC 16
+D 0x22FC 0x2309 r_color_minero Comprimido: sus colores
+F 0x22FC 13
+D 0x2309 0x2329 m_1 Mensaje: "H.E.R.O.(TM)"
+F 0x2309 16
+D 0x2329 0x2349 m_2 Mensaje: "DESIGNED BY JOHN VAN RYZIN"
+F 0x2329 16
+D 0x2349 0x2369 m_3 Mensaje: "ADAPTED BY THE SOFTWORKS"
+F 0x2349 16
+D 0x2369 0x2389 m_4 Mensaje: "COPYRIGHT 1984 ACTIVISION"
+F 0x2369 16
+D 0x2389 0x238C r_linea_vacia Comprimido: 32 huecos
+F 0x2389 3
+D 0x238C 0x2394 t_mensajes Los cuatro mensajes
+F 0x238C w4
+D 0x2B7A 0x2B98 d_fijos Los diez dibujos fijos: a que numero de sprite y de donde
+F 0x2B7A 3
+D 0x2B98 0x2BA1 d_explosion La explosion: numero de sprite y direcciones
+F 0x2B98 1,w4
+D 0x2BA1 0x2BAA d_mecha La mecha: numero de sprite y direcciones
+F 0x2BA1 1,w4
+D 0x2BAA 0x2BAF d_aranya La aranya: numero de sprite y direcciones
+F 0x2BAA 1,w2
+D 0x2BAF 0x2BB4 d_murcielago El murcielago: numero de sprite y direcciones
+F 0x2BAF 1,w2
+D 0x2BB4 0x2BBD d_polilla Las alas de la polilla: numero de sprite y direcciones
+F 0x2BB4 1,w4
+D 0x2BBD 0x2BC2 d_serpiente La serpiente: numero de sprite y direcciones
+F 0x2BBD 1,w2
+D 0x2BC2 0x2BC5 d_cuerpo_der El cuerpo, a la derecha: numero de sprite y direcciones
+F 0x2BC2 1,w1
+D 0x2BC5 0x2BC8 d_cuerpo_izq A la izquierda: numero de sprite y direcciones
+F 0x2BC5 1,w1
+D 0x2BC8 0x2BCB d_muerto El heroe muerto: numero de sprite y direcciones
+F 0x2BC8 1,w1
+D 0x2BCB 0x2BCE d_vuela_der Las piernas volando, a la derecha: numero de sprite y direcciones
+F 0x2BCB 1,w1
+D 0x2BCE 0x2BD1 d_vuela_izq A la izquierda: numero de sprite y direcciones
+F 0x2BCE 1,w1
+D 0x2BD1 0x2BD4 d_pie_der Las piernas quietas, a la derecha: numero de sprite y direcciones
+F 0x2BD1 1,w1
+D 0x2BD4 0x2BD7 d_pie_izq A la izquierda: numero de sprite y direcciones
+F 0x2BD4 1,w1
+D 0x2BD7 0x2BE2 d_anda_der Andando a la derecha, cinco dibujos: numero de sprite y direcciones
+F 0x2BD7 1,w5
+D 0x2BE2 0x2BED d_anda_izq A la izquierda: numero de sprite y direcciones
+F 0x2BE2 1,w5
+D 0x2BED 0x2BF8 d_tentaculo El tentaculo: numero de sprite y direcciones
+F 0x2BED 1,w5
+D 0x2BF8 0x2C58 t_cajas La caja de cada dibujo: medio alto, centro, medio ancho y centro; EC no choca con nada
+F 0x2BF8 4
+D 0x2C58 0x2C90 t_formas Como se pinta cada cosa: movil vertical, movil horizontal, dibujo y cuatro colores. Aranya, murcielago, polilla, serpiente, lampara, 50, balsa y tentaculo
+F 0x2C58 7
+D 0x2C90 0x2C9E t_forma_laser El rayo, a la derecha y a la izquierda
+F 0x2C90 7
+D 0x2C9E 0x2CB3 t_forma_dinamita La mecha, el rotulo 75 y la explosion
+F 0x2C9E 7
+D 0x2E1D 0x2E25 t_cierre Los ocho pasos de la pared que se cierra
+F 0x2E1D 8
+D 0x30DA 0x319D r_marcador_1 Comprimido: cifras, LEVEL, POWER, PRO y los iconos
+F 0x30DA 16
+D 0x319D 0x3234 r_marcador_2 Comprimido: ACTIVISION y el principio del abecedario
+F 0x319D 16
+D 0x3234 0x32D8 r_marcador_3 Comprimido: el resto del abecedario
+F 0x3234 16
+D 0x32D8 0x3301 r_color_marcador_1 Comprimido: los colores de esos caracteres
+F 0x32D8 16
+D 0x3301 0x3319 r_color_marcador_2 Comprimido: los siguientes
+F 0x3301 16
+D 0x3319 0x3320 r_color_marcador_3 Comprimido: y los del abecedario
+F 0x3319 16
+D 0x3320 0x3352 r_panel Comprimido: las siete filas del panel
+F 0x3320 16
+D 0x3352 0x335F r_activision Comprimido: la ultima fila, con "ACTIVISION"
+F 0x3352 13
+D 0x335F 0x3365 g_ola Las olas: cuatro caracteres; los dos bytes ultimos no se usan
+F 0x335F 4,2
+D 0x3365 0x3375 g_aspas Las aspas de la helice, cuatro pasos a la derecha y cuatro a la izquierda: los dos bytes de una fila
+F 0x3365 w4
+D 0x3375 0x337D t_sprites_heroe Dibujo y color de los cuatro sprites del heroe: amarillo oscuro, rojo oscuro, azul y blanco
+F 0x3375 2
+D 0x337D 0x3388 s_balsa Comprimido: la balsa
+F 0x337D 16
+D 0x3388 0x3399 s_tentaculo_1 Comprimido: el tentaculo, asomando
+F 0x3388 16
+D 0x3399 0x33AE s_tentaculo_2 Comprimido: el tentaculo
+F 0x3399 16
+D 0x33AE 0x33C7 s_tentaculo_3 Comprimido: el tentaculo
+F 0x33AE 16
+D 0x33C7 0x33E3 s_tentaculo_4 Comprimido: el tentaculo
+F 0x33C7 16
+D 0x33E3 0x3405 s_tentaculo_5 Comprimido: el tentaculo, fuera del todo
+F 0x33E3 16
+D 0x3405 0x3428 s_cuerpo_der Comprimido: el cuerpo del heroe a la derecha, tres dibujos
+F 0x3405 16
+D 0x3428 0x344B s_cuerpo_izq Comprimido: a la izquierda
+F 0x3428 16
+D 0x344B 0x345E s_vuela_der Comprimido: las piernas volando, a la derecha
+F 0x344B 16
+D 0x345E 0x3471 s_vuela_izq Comprimido: a la izquierda
+F 0x345E 16
+D 0x3471 0x347E s_pie_der Comprimido: las piernas quietas, a la derecha
+F 0x3471 16
+D 0x347E 0x348D s_pie_izq Comprimido: a la izquierda
+F 0x347E 16
+D 0x348D 0x34A7 s_anda_der_2 Comprimido: andando a la derecha
+F 0x348D 16
+D 0x34A7 0x34BF s_anda_der_3 Comprimido: andando a la derecha
+F 0x34A7 16
+D 0x34BF 0x34D9 s_anda_der_4 Comprimido: andando a la derecha. Da 30 bytes y no 32 como los demas, y el cero de 0x34D8 no lo lee nadie
+F 0x34BF 16
+D 0x34D9 0x34EE s_anda_der_5 Comprimido: andando a la derecha
+F 0x34D9 16
+D 0x34EE 0x3505 s_anda_der_1 Comprimido: andando a la derecha
+F 0x34EE 16
+D 0x3505 0x3520 s_anda_izq_2 Comprimido: andando a la izquierda
+F 0x3505 16
+D 0x3520 0x3536 s_anda_izq_3 Comprimido: andando a la izquierda
+F 0x3520 16
+D 0x3536 0x354E s_anda_izq_4 Comprimido: andando a la izquierda
+F 0x3536 16
+D 0x354E 0x3563 s_anda_izq_5 Comprimido: andando a la izquierda
+F 0x354E 16
+D 0x3563 0x357B s_anda_izq_1 Comprimido: andando a la izquierda
+F 0x3563 16
+D 0x357B 0x35C9 s_muerto Comprimido: el heroe muerto, cuatro dibujos
+F 0x357B 16
+D 0x35C9 0x35DF s_aranya_1 Comprimido: la aranya y su hilo
+F 0x35C9 16
+D 0x35DF 0x35F4 s_aranya_2 Comprimido: la aranya y su hilo
+F 0x35DF 16
+D 0x35F4 0x360A s_murcielago_1 Comprimido: el murcielago
+F 0x35F4 16
+D 0x360A 0x3623 s_murcielago_2 Comprimido: el murcielago
+F 0x360A 16
+D 0x3623 0x3645 s_polilla_1 Comprimido: las alas de la polilla
+F 0x3623 16
+D 0x3645 0x3667 s_polilla_2 Comprimido: las alas
+F 0x3645 16
+D 0x3667 0x3679 s_polilla_3 Comprimido: las alas
+F 0x3667 16
+D 0x3679 0x3693 s_polilla_4 Comprimido: las alas
+F 0x3679 16
+D 0x3693 0x36A2 s_polilla Comprimido: el cuerpo de la polilla
+F 0x3693 16
+D 0x36A2 0x36B5 s_tapa Comprimido: lo que tapa a la serpiente
+F 0x36A2 16
+D 0x36B5 0x36C7 s_serpiente_1 Comprimido: la serpiente
+F 0x36B5 16
+D 0x36C7 0x36D8 s_serpiente_2 Comprimido: la serpiente
+F 0x36C7 16
+D 0x36D8 0x36F7 s_lampara Comprimido: la lampara, dos dibujos
+F 0x36D8 16
+D 0x36F7 0x3709 s_50 Comprimido: las cifras del 50
+F 0x36F7 16
+D 0x3709 0x371C s_50_fondo Comprimido: su fondo
+F 0x3709 16
+D 0x371C 0x3730 s_75 Comprimido: las cifras del 75
+F 0x371C 16
+D 0x3730 0x3741 s_75_fondo Comprimido: su fondo
+F 0x3730 16
+D 0x3741 0x374C s_dinamita Comprimido: el cartucho
+F 0x3741 16
+D 0x374C 0x3759 s_mecha_1 Comprimido: la chispa
+F 0x374C 16
+D 0x3759 0x3768 s_mecha_2 Comprimido: la chispa
+F 0x3759 16
+D 0x3768 0x3778 s_mecha_3 Comprimido: la chispa
+F 0x3768 16
+D 0x3778 0x378F s_explosion_1 Comprimido: la explosion
+F 0x3778 16
+D 0x378F 0x37AE s_explosion_2 Comprimido: la explosion
+F 0x378F 16
+D 0x37AE 0x37CE s_explosion_3 Comprimido: la explosion
+F 0x37AE 16
+D 0x37CE 0x37E2 t_primera_sala La primera sala de cada nivel en los planos de 256
+F 0x37CE 20
+D 0x37E2 0x37F6 t_ultima_sala La ultima sala de cada nivel, la del minero
+F 0x37E2 20
+D 0x37F6 0x38F6 salas_0 Un byte por sala, las 256: lo de abajo: bits 0-1 que bicho, 2-7 su columna
+F 0x37F6 16
+D 0x38F6 0x39F6 salas_1 Un byte por sala, las 256: el bicho de en medio
+F 0x38F6 16
+D 0x39F6 0x3AF6 salas_2 Un byte por sala, las 256: la lampara y, en el bit 0, por que lado sigue el nivel
+F 0x39F6 16
+D 0x3AF6 0x3BF6 salas_3 Un byte por sala, las 256: la pared de en medio, ocho columnas
+F 0x3AF6 16
+D 0x3BF6 0x3CF6 salas_4 Un byte por sala, las 256: el suelo, ocho columnas
+F 0x3BF6 16
+D 0x3CF6 0x3DF6 salas_5 Un byte por sala, las 256: la pared de en medio, las ocho siguientes
+F 0x3CF6 16
+D 0x3DF6 0x3EF6 salas_6 Un byte por sala, las 256: el suelo, las ocho siguientes
+F 0x3DF6 16
+D 0x3EF6 0x3FF6 salas_7 Un byte por sala, las 256: bit 0 mitades iguales, bit 1 la pared mata, bits 2-7 la columna de la pared que se rompe
+F 0x3EF6 16
+D 0x3FF6 0x4000 relleno_3ff6 Diez ceros hasta el final del chip
+F 0x3FF6 10
+D 0x4000 0x8000 espejo Los mismos 16 KB que 0x0000-0x3FFF, byte a byte
+C 0x2CB3 ninguna clase de bicho aun
+C 0x2CBD tres cosas, de abajo arriba
+C 0x2CC1 la 3, la 2 y la 1
+C 0x2CCC apunta que hay de esa clase
+C 0x2CD0 por ocho
+C 0x2CD6 menos una
+C 0x2CD8 el mismo byte
+C 0x2CDB la columna, de 0 a 39
+C 0x2CDD a la izquierda del todo
+C 0x2CE1 a la derecha del todo
+C 0x2CE8 por cuatro
+C 0x2CEA por seis
+C 0x2CED con las columnas impares
+C 0x2CF1 dos puntos menos
+C 0x2CFC mira 12 puntos a la derecha
+C 0x2D01 C la X y A la Y
+C 0x2D08 dentro de la pared: no sale
+C 0x2D0B la Y
+C 0x2D0D la X
+C 0x2D15 sin X
+C 0x2D18 sin cuenta
+C 0x2D1B la Y de esta
+C 0x2D20 el byte siguiente
+C 0x2D29 apagado todo
+C 0x2D39 forma 6: la balsa
+C 0x2D3C a la altura 7E
+C 0x2D4B hay que animarlo
+C 0x2D53 forma 7: el tentaculo
+C 0x2D56 a la altura 71
+C 0x2D5F dos puntos
+C 0x2D72 baja tres puntos
+C 0x2D79 la fila 4: la lampara
+C 0x2D7F sube dos
+C 0x2D88 ya estaba apagada
+C 0x2D90 cuantas vueltas
+C 0x2D93 un uno
+C 0x2D94 lo lleva a su bit
+C 0x2D9C con las que ya hubiera
+C 0x2F27 en la punta de la izquierda
+C 0x2F2A en la de la derecha
+C 0x2F2E la mitad izquierda
+C 0x2F3B la primera columna
+C 0x2F40 con el mismo resultado
+C 0x2F43 y la dibuja
+C 0x2F49 un uno antes del primer bit
+C 0x2F4B la capa
+C 0x2F4E entre cuatro: que medio byte
+C 0x2F56 y que bit
+C 0x2F59 uno mas
+C 0x2F5F el bit de la columna
+C 0x2F61 sin el
+C 0x2F67 con el
+C 0x2F69 a la capa
+C 0x2F6C los ocho bytes
+C 0x2F73 nada especial
+C 0x2F80 FF
+C 0x2F8B es la del minero?
+C 0x2F8E de la 10 en adelante?
+C 0x2FA0 la capa de en medio es FF y 7F?
+C 0x2FA7 bit 1: quema
+C 0x2FAF la pared se mueve
+C 0x2FBE el suelo es C0 y 00?
+C 0x2FC5 salas 11 en adelante
+C 0x2FCC niveles 9 en adelante
+C 0x2FD0 hay balsa
+C 0x2FD9 el suelo es E0 y 00?
+C 0x2FE0 salas 11 en adelante
+C 0x2FE7 niveles 11 en adelante
+C 0x2FEB hay tentaculo
+C 0x2FF0 los bichos que ya murieron
+C 0x2FF9 cinco medios bytes
+C 0x3002 a la derecha, todo pared
+C 0x3007 a la derecha, un espejo
+C 0x3010 cinco medios bytes
+C 0x301A el borde, abierto
+C 0x301C el borde, si se puede pasar
+C 0x3026 iguales
+C 0x302B en espejo
+C 0x302E el borde, si lleva la pared que se rompe
+C 0x3037 cinco medios bytes
+C 0x303A en espejo
+C 0x1750 en que caracter
+C 0x1754 ocho por banda
+C 0x175A los corre
+C 0x1761 la fila, sin tocar
+C 0x1763 juntas
+C 0x176A IX, la capa
+C 0x176E la primera se rellena al final
+C 0x1778 los trozos
+C 0x1781 el lado, si acaba ahi
+C 0x1788 el del centro va tal cual
+C 0x178B a la tira
+C 0x1791 el lado, si acaba ahi
+C 0x1795 a la tira
+C 0x1798 el medio byte siguiente
+C 0x17A2 columna 31
+C 0x17A7 columna 0
+C 0x17AD el ultimo bit del medio byte de la izquierda
+C 0x17B3 es la columna 1?
+C 0x17BF sigue la pared
+C 0x17C1 es la columna 30?
+C 0x282D apagado, nada
+C 0x282E por ahora no choca
+C 0x2832 ni se ve
+C 0x283C lo que se ha alejado de la mano
+C 0x2841 demasiado
+C 0x2848 doce puntos mas abajo que su sprite
+C 0x284A FF: ademas apunta la pared que toca
+C 0x285E deja un trozo de la mitad derecha
+C 0x2863 la mitad derecha, fuera
+C 0x2866 y un trozo de la izquierda
+C 0x286E seis: el segundo paso
+C 0x2879 media mitad menos
+C 0x287F media mitad menos
+C 0x2AF8 cuantos bytes
+C 0x2B06 un dibujo
+C 0x2B0B la mitad derecha
+C 0x2B0C 16 filas
+C 0x2B0F una de cada lado
+C 0x2B10 del reves
+C 0x2B13 la izquierda, a la derecha
+C 0x2B19 y la derecha, a la izquierda
+C 0x2B28 dos bytes por direccion
+C 0x2B2D la direccion del dibujo
+C 0x2B34 en 16 bits
+C 0x2B41 su sitio en la VRAM
+C 0x2B4A la mitad izquierda
+C 0x2B4E un byte
+C 0x2B53 la mitad derecha
+C 0x2B57 16 bytes mas alla
+C 0x2B5C un byte
+C 0x084D dos cifras por byte
+C 0x0853 a la memoria intermedia, de atras adelante
+C 0x0857 la otra
+C 0x0858 el byte vuelve a su sitio
+C 0x085A las dos siguientes
+C 0x0865 ya ha salido alguna?
+C 0x0868 desde aqui se pintan todas
+C 0x0871 a la memoria intermedia
+C 0x0879 el sitio
+C 0x087F uno mas
+C 0x0881 en decimal
+C 0x1846 32 caracteres
+C 0x184A es la fila de abajo?
+C 0x184C fase fija
+C 0x1864 32 columnas
+C 0x186B el lado
+C 0x186D pasa a pared entera
+C 0x1871 cada ocho
+C 0x1875 una vez sube y otra baja
+C 0x187D de 4 a 7
+C 0x1882 de 0 a 3
+C 0x1888 mas el caracter
+C 0x1890 donde va
+C 0x1891 32 caracteres
+C 0x1897 la fila siguiente
+C 0x18A3 por dos
+C 0x18A6 por seis
+C 0x18A9 las columnas impares
+C 0x18BE la fila 6 de la pantalla
+C 0x18C4 rota: uno
+C 0x18C8 entera: cero
+C 0x18CF rota: uno
+C 0x18D3 entera: cero
+C 0x18EA las otras cinco
+C 0x18F4 la izquierda
+C 0x18F7 la derecha
+C 0x1900 cae en mitad de un caracter
+C 0x1903 el otro juego
+C 0x216A fin de la lista
+C 0x217E ocho bytes
+C 0x218F ocho bytes, en el segundo tercio
+C 0x219A la pareja siguiente
+C 0x0E46 mientras entra no se mueve de lado
+C 0x0E53 y mira si ha llegado al minero
+C 0x0E5F el centro del cuerpo
+C 0x0E6C a mitad de columna
+C 0x0E73 y en la pareja que toca
+C 0x0E90 no
+C 0x0E9C estaba parandose
+C 0x0EA1 en la partida se queda ahi
+C 0x0EB2 no lo es
+C 0x0EEA la columna
+C 0x0EFF a otra altura, la misma columna
+C 0x0F0F en esta sala las paredes no queman
+C 0x0F19 no quema
+C 0x0F20 en que banda
+C 0x0F45 ni pared que quema ni agua
+C 0x0F5B la X
+C 0x0F65 la columna
+C 0x0F87 choca
+C 0x0FA3 acarreo si es la 10 o mas
+C 0x0FB1 y mira el bit
+C 0x149D en cual de los 160
+C 0x14AE cuatro bytes por banda
+C 0x14BB un numero de 0 a 15
+C 0x14C4 y a la fila
+C 0x1573 en la de en medio, la que quema
+C 0x1580 una fila de dentro
+C 0x1587 encima hay hueco
+C 0x15A1 debajo hay hueco
+C 0x15CD en orden contrario
+C 0x15DA caracteres 0 en adelante
+C 0x15E9 caracteres 27 en adelante
+C 0x13E6 una fila de dentro
+C 0x13D9 en la de en medio, la que quema
+C 0x1435 caracteres 19 en adelante
+C 0x143D por cuatro
+C 0x1441 por cinco
+C 0x1446 mas la fila
+C 0x069D las ocho teclas
+C 0x069F bit 4
+C 0x06A5 a la lista
+C 0x06B9 las ocho teclas
+C 0x06BB un uno es pulsada
+C 0x06D1 no: tal cual
+C 0x06E1 lo elige en el PSG
+C 0x06EA lee el mando
+C 0x06ED seis lineas
+C 0x06F3 junta todo lo pulsado
+C 0x06F6 el primer boton
+C 0x06FC el segundo
+C 0x0702 cuatro bits
+C 0x08CE trece caracteres
+C 0x08D9 ninguno entero
+C 0x08DE uno menos
+C 0x08E5 ya estan los trece
+C 0x08EB hasta trece
+C 0x08F0 trece
+C 0x08FD justo en el borde: vacio
+C 0x0903 tantos como sobren
+C 0x0905 cinco filas
+C 0x090E cinco bytes
+C 0x0CBC un paso mas
+C 0x0CC4 5, 6 y 7 pasan a 3, 2 y 1
+C 0x0CEB hay polilla?
+C 0x0CF8 hay aranya?
+C 0x0D00 hay murcielago?
+C 0x0D08 hay serpiente?
+C 0x248E esperando la primera tecla
+C 0x24AC quieta si no anda
+C 0x24B4 a cero
+C 0x24CB un paso
+C 0x24DF una fila de los dos primeros
+C 0x24E8 y otra del segundo color
+C 0x24EB las ocho posturas
+C 0x24FB cuatro pasos
+C 0x24FD dos bytes
+C 0x2502 E, la mitad derecha
+C 0x2504 y D, la izquierda
+C 0x2398 en la partida no hay mensajes
+C 0x23A5 hasta 255
+C 0x23A7 y vuelta
+C 0x23B2 el primero otra vez
+C 0x23B9 borra la linea
+C 0x23C4 ya estan todas
+C 0x23C6 los cuatro textos
+C 0x23DC la ultima fila de la pantalla
+C 0x03F4 los registros de lo que se haya interrumpido
+C 0x03FC y los del otro juego
+C 0x0411 desde ahora hay un cuadro a medias
+C 0x032B no hay dinamita
+C 0x0398 ya hara sus destrozos cuando toque
+C 0x296A el primer punto
+C 0x2970 no es pared
+C 0x2981 un uno si no es pared
+C 0x2984 a la mascara de 16 bits
+C 0x298B el primer punto ya esta
+C 0x298D repite el mismo
+C 0x2994 los puntos que caen en la misma columna
+C 0x2996 la columna siguiente
+C 0x29A1 no
+C 0x29AF es la columna de la pared
+C 0x29B3 no es ninguna de las dos
+C 0x29BF un paso
+C 0x29C5 un paso
+C 0x29CE esta escondida?
+C 0x29E6 sigue a alguno?
+C 0x29F6 los siete bits bajos
+C 0x29FC bit 7: por el otro lado
+C 0x2A42 cuatro puntos menos
+C 0x2A1E el del segundo dibujo
+C 0x2A3A aun no
+C 0x12C7 ya no toca la banda
+C 0x12DC no hay colores que poner
+C 0x12FF borrado antes de hacerlo
+C 0x27DA los tres
+C 0x27E4 fuera de la pantalla
+C 0x281F la mecha
+C 0x2826 dos sprites
+C 0x2DC0 la del minero
+C 0x2DD5 los planos
+C 0x2DE4 ocho
+C 0x2DE6 el byte
+C 0x2DF8 el plano siguiente
+C 0x2DFF en las demas, la del byte
+C 0x2E06 0x3C: columna 15
+C 0x2E10 desde la 11 no se comunican por arriba
+L 0x02DB quita_columna Si esa columna ya esta quemada, la rompe
+L 0x2896 pinta_heroe_ya Lo mismo, sin mirar si esta entrando
+C 0x0055 la opcion elegida, 1 a 5
+C 0x005F al VDP
+C 0x0066 al VDP
+C 0x0083 al VDP
+C 0x008E FF si los graficos ya estan en la VRAM
+C 0x00A0 FF si los graficos ya estan en la VRAM
+C 0x00A6 0 = partida; FF = demostracion
+C 0x00A9 el nivel en que se empieza
+C 0x00B4 0 = partida; FF = demostracion
+C 0x00B7 FF si los graficos ya estan en la VRAM
+C 0x00BA 0 = partida; FF = demostracion
+C 0x00C1 el nivel, de 0 a 19
+C 0x00C9 el nivel en que se empieza
+C 0x00CC el nivel, de 0 a 19
+C 0x00E2 los cartuchos de dinamita
+C 0x00E7 las vidas de reserva
+C 0x00EC el divisor del movimiento del heroe
+C 0x00FD 27 = el cuadro anterior ya acabo
+C 0x0102 el nivel, de 0 a 19
+C 0x0105 la opcion elegida, 1 a 5
+C 0x010C el contador de cuadros
+C 0x0121 FF = ya se han pasado los 20 niveles
+C 0x0127 0 = partida; FF = demostracion
+C 0x0134 el nivel, de 0 a 19
+C 0x013A lo lentos que van los bichos en este nivel
+C 0x0141 la cuenta de la dinamita; 0 = no hay
+C 0x0144 FF = parandose
+C 0x0147 la sala
+C 0x014A hacia donde mira: 0 derecha, 7 izquierda
+C 0x014D FF = va en la balsa
+C 0x0154 FF = no hay suelo bajo los pies
+C 0x0159 los cartuchos de dinamita
+C 0x0165 0 = partida; FF = demostracion
+C 0x016D las vidas de reserva
+C 0x0195 a la VRAM
+C 0x0199 lo quemada que esta la columna izquierda
+C 0x019C lo quemada que esta la columna derecha
+C 0x019F FF = el tentaculo o el agua lo hunde
+C 0x01A3 el paso de las animaciones
+C 0x01B8 0 = partida; FF = demostracion
+C 0x01C6 el nivel, de 0 a 19
+C 0x01C9 lee el que toca
+C 0x01CF lee el que toca
+C 0x01D2 la sala
+C 0x01D5 lee el que toca
+C 0x01D8 0 = partida; FF = demostracion
+C 0x01DD la velocidad horizontal del heroe
+C 0x01EB FF = en pausa
+C 0x01F4 el contador de cuadros
+C 0x0263 la espera entre cartucho y cartucho del recuento
+C 0x0269 la espera entre cartucho y cartucho del recuento
+C 0x0275 los cartuchos de dinamita
+C 0x0280 la espera entre cartucho y cartucho del recuento
+C 0x0286 los puntos
+C 0x0289 la cuenta de la muerte
+C 0x028F la cuenta de la muerte
+C 0x029E la pared que se rompe y como es la sala
+C 0x02A4 el contador de cuadros
+C 0x02B1 la pared que se rompe y como es la sala
+C 0x02B7 el contador de cuadros
+C 0x02C6 el color de la pared de en medio
+C 0x02CA de que color esta la pared que mata
+C 0x02CE lo quemada que esta la columna izquierda
+C 0x02D6 lo quemada que esta la columna derecha
+C 0x02EA la cuenta de la dinamita; 0 = no hay
+C 0x02F2 los cartuchos de dinamita
+C 0x02F7 la Y del sprite de las piernas
+C 0x02FA la altura de la dinamita
+C 0x02FF la dinamita: Y, X y cuenta
+C 0x0302 la X del sprite de las piernas
+C 0x0305 la X de la dinamita
+C 0x0309 la cuenta del rotulo de la dinamita
+C 0x030C si la explosion ya ha roto algo
+C 0x030F la sala
+C 0x0312 en que sala esta la dinamita
+C 0x0317 la cuenta de la dinamita; 0 = no hay
+C 0x0327 la cuenta de la dinamita; 0 = no hay
+C 0x033F a los sprites
+C 0x035D si la explosion ya ha roto algo
+C 0x036D la cuenta de la dinamita; 0 = no hay
+C 0x0375 en que sala esta la dinamita
+C 0x0379 la sala
+C 0x037E la cuenta de la dinamita; 0 = no hay
+C 0x0391 la cuenta de la dinamita; 0 = no hay
+C 0x03A0 si la explosion ya ha roto algo
+C 0x03AC al VDP
+C 0x03B8 la Y del sprite de las piernas
+C 0x03BC la altura de la dinamita
+C 0x03C1 FF = el heroe va por el aire
+C 0x03C6 la X del sprite del heroe
+C 0x03C9 la X de la dinamita
+C 0x03D7 donde vuelve a salir; 4 = en el sitio
+C 0x03DE la cuenta de la dinamita; 0 = no hay
+C 0x03E3 la cuenta de la dinamita; 0 = no hay
+C 0x03E8 si la explosion ya ha roto algo
+C 0x03EC FF = la lampara esta apagada
+C 0x0405 el estado del VDP
+C 0x040C 27 = el cuadro anterior ya acabo
+C 0x0413 27 = el cuadro anterior ya acabo
+C 0x0434 el fuego del primer hueco
+C 0x043B el fuego del primer hueco
+C 0x0446 el fuego de antes
+C 0x044B el fuego de antes
+C 0x0453 FF = todo listo, a falta de una tecla
+C 0x045F FF = la partida esta parada
+C 0x0464 el fuego de antes
+C 0x046E FF = el heroe va por el aire
+C 0x0473 los cartuchos de dinamita
+C 0x0478 la sala
+C 0x047C la sala del minero
+C 0x0481 la X del sprite del heroe
+C 0x0487 la Y del sprite del heroe
+C 0x0499 mira que hay
+C 0x04A5 la direccion pulsada
+C 0x04B0 de que hueco viene la direccion
+C 0x04B3 la direccion pulsada
+C 0x04B6 la direccion de antes
+C 0x04BA la direccion pulsada
+C 0x04BD 0 = partida; FF = demostracion
+C 0x04C2 FF = todo listo, a falta de una tecla
+C 0x04CE FF = la partida esta parada
+C 0x04D3 de que hueco viene la direccion
+C 0x04DE la direccion de antes
+C 0x04E8 la direccion pulsada
+C 0x04F4 si el empuje sube o baja
+C 0x0507 hacia donde mira: 0 derecha, 7 izquierda
+C 0x050B la velocidad horizontal del heroe
+C 0x050F FF = parandose
+C 0x0512 FF = va en la balsa
+C 0x051F cuadros hasta coger velocidad
+C 0x0527 FF = parandose
+C 0x052C la velocidad horizontal del heroe
+C 0x053F cuadros hasta coger velocidad
+C 0x0545 cuadros hasta coger velocidad
+C 0x0548 FF = parandose
+C 0x054F 0 = partida; FF = demostracion
+C 0x0554 la espera antes de atender los mandos
+C 0x055B la espera antes de atender los mandos
+C 0x0565 0 = partida; FF = demostracion
+C 0x056D lo que le queda a la demostracion
+C 0x0571 lo que le queda a la demostracion
+C 0x0578 lo que le queda a la demostracion
+C 0x0587 la tecla ya se ha atendido
+C 0x0590 la tecla ya se ha atendido
+C 0x0597 la tecla ya se ha atendido
+C 0x059A 0 = partida; FF = demostracion
+C 0x05AB la opcion elegida, 1 a 5
+C 0x05B2 lee el que toca
+C 0x05B6 el nivel en que se empieza
+C 0x05BA 0 = partida; FF = demostracion
+C 0x05CE FF = en esta sala la pared se cierra
+C 0x05D1 FF = el heroe esta entrando
+C 0x05D4 FF = todo listo, a falta de una tecla
+C 0x05D7 la cuenta de la muerte
+C 0x05E2 la espera antes de atender los mandos
+C 0x05E6 FF = en pausa
+C 0x05F0 la opcion elegida, 1 a 5
+C 0x05F8 la cuenta de la pausa sola
+C 0x060C al VDP
+C 0x0610 FF = en pausa
+C 0x061D al VDP
+C 0x0622 FF = en pausa
+C 0x0640 las ordenes de los mandos
+C 0x0676 todo lo pulsado en el mando
+C 0x0679 el mando de este cuadro
+C 0x06AD la tecla
+C 0x06B0 todo lo pulsado en el mando
+C 0x06BF el fuego
+C 0x06D8 lee el que toca
+C 0x06DB la direccion
+C 0x06F0 todo lo pulsado en el mando
+C 0x0707 lee el que toca
+C 0x070A la direccion
+C 0x0759 la memoria intermedia
+C 0x078D la memoria intermedia
+C 0x07A4 0 = partida; FF = demostracion
+C 0x07C5 FF = se ha pasado del millon
+C 0x07DC las vidas de reserva
+C 0x07F0 0 = partida; FF = demostracion
+C 0x07F5 FF = se ha pasado del millon
+C 0x07FF seis cifras de la memoria intermedia
+C 0x0810 direccion de la VRAM
+C 0x0813 a la VRAM
+C 0x0816 0 = partida; FF = demostracion
+C 0x081B FF = ya se han pasado los 20 niveles
+C 0x0821 la opcion elegida, 1 a 5
+C 0x0828 el nivel en BCD
+C 0x0837 dos cifras de la memoria intermedia
+C 0x0846 direccion de la VRAM
+C 0x0849 a la VRAM
+C 0x087A a la VRAM
+C 0x0889 la memoria intermedia
+C 0x089D a la VRAM
+C 0x08A2 las vidas de reserva
+C 0x08A8 direccion de la VRAM
+C 0x08AF direccion de la VRAM
+C 0x08B5 los cartuchos de dinamita
+C 0x08BB direccion de la VRAM
+C 0x08C2 direccion de la VRAM
+C 0x08C8 la energia
+C 0x08CB la memoria intermedia
+C 0x08F3 a la VRAM
+C 0x08F7 la memoria intermedia
+C 0x0910 a la VRAM
+C 0x094C suena la carga de energia
+C 0x0955 FF = en pausa
+C 0x0966 FF = en pausa
+C 0x0977 0 = partida; FF = demostracion
+C 0x097D suena el golpe del recuento
+C 0x0982 el paso del golpe
+C 0x098A el periodo del ruido
+C 0x0990 suena el golpe del recuento
+C 0x0995 el paso del golpe
+C 0x09A3 el volumen
+C 0x09AA suena el golpe del recuento
+C 0x09AE 0 = partida; FF = demostracion
+C 0x09B3 el paso de la muerte
+C 0x09B7 suena la muerte
+C 0x09C1 el tono
+C 0x09C4 el volumen
+C 0x09C8 suena la muerte
+C 0x09CE el volumen
+C 0x09D1 suena la muerte
+C 0x09D6 el paso de la muerte
+C 0x09EC lee el que toca
+C 0x09F3 el volumen
+C 0x09FA 0 = partida; FF = demostracion
+C 0x09FF suena la helice
+C 0x0A03 suena la mecha
+C 0x0A0B el periodo del ruido
+C 0x0A0E el volumen
+C 0x0A11 suena la mecha
+C 0x0A16 el contador de cuadros
+C 0x0A1E lee el que toca
+C 0x0A24 el volumen
+C 0x0A37 0 = partida; FF = demostracion
+C 0x0A3A suena la helice
+C 0x0A40 suena la explosion
+C 0x0A45 el paso de la helice
+C 0x0A49 suena la helice
+C 0x0A51 el periodo del ruido
+C 0x0A54 el volumen
+C 0x0A57 suena la helice
+C 0x0A5D suena la helice
+C 0x0A64 el volumen
+C 0x0A67 suena la helice
+C 0x0A6C el paso de la helice
+C 0x0A7B el paso de la helice
+C 0x0A83 lee el que toca
+C 0x0A89 el volumen
+C 0x0A8F 0 = partida; FF = demostracion
+C 0x0A94 suena el golpe del recuento
+C 0x0A98 suena la carga de energia
+C 0x0A9D el paso de la carga
+C 0x0AA5 el periodo del ruido
+C 0x0AA8 el volumen
+C 0x0AAC suena la carga de energia
+C 0x0AB3 el volumen
+C 0x0AB6 suena la carga de energia
+C 0x0ABB el paso de la carga
+C 0x0ACC el periodo del ruido
+C 0x0ACF el volumen
+C 0x0AD2 0 = partida; FF = demostracion
+C 0x0AD7 el paso del laser
+C 0x0ADB suena el laser
+C 0x0AE5 el tono
+C 0x0AE8 el volumen
+C 0x0AEC suena el laser
+C 0x0AF3 el volumen
+C 0x0AF6 suena el laser
+C 0x0AFB el paso del laser
+C 0x0B07 lee el que toca
+C 0x0B12 el tono
+C 0x0B15 el volumen
+C 0x0B20 0 = partida; FF = demostracion
+C 0x0B25 suena la helice
+C 0x0B28 suena la mecha
+C 0x0B2C suena la explosion
+C 0x0B31 el paso de la explosion
+C 0x0B39 el periodo del ruido
+C 0x0B3C el volumen
+C 0x0B3F suena la explosion
+C 0x0B44 el paso de la explosion
+C 0x0B52 el volumen
+C 0x0B59 suena la explosion
+C 0x0B5D 0 = partida; FF = demostracion
+C 0x0B63 suena el pitido del recuento
+C 0x0B66 FF = el pitido se repite
+C 0x0B6B el paso del pitido
+C 0x0B75 el tono
+C 0x0B78 el volumen
+C 0x0B7B suena el pitido del recuento
+C 0x0B80 el paso del pitido
+C 0x0B8E el volumen
+C 0x0B9A FF = el pitido se repite
+C 0x0BD0 el volumen
+C 0x0C0C FF = sala con tentaculo
+C 0x0C11 el tentaculo
+C 0x0C18 sus topes
+C 0x0C1E su velocidad
+C 0x0C24 la X del heroe
+C 0x0C30 el tentaculo
+C 0x0C34 la X del heroe
+C 0x0C48 su velocidad
+C 0x0C4E la X del heroe
+C 0x0C5B la balsa
+C 0x0C62 sus topes
+C 0x0C65 direccion de la VRAM
+C 0x0C68 su velocidad
+C 0x0C6B la X del heroe
+C 0x0C75 el largo del disparo
+C 0x0C7C sus topes
+C 0x0C83 su velocidad
+C 0x0C87 su valor
+C 0x0C8A en marcha
+C 0x0C8D FF = el rayo choca con la pared
+C 0x0C93 su valor
+C 0x0C96 la velocidad
+C 0x0C9B la velocidad
+C 0x0C9F que clases de bicho hay en la sala
+C 0x0CA3 FF = el tentaculo o el agua lo hunde
+C 0x0CA9 FF = la partida esta parada
+C 0x0CB2 el contador de cuadros
+C 0x0CB9 el paso del tentaculo
+C 0x0CBD el paso del tentaculo
+C 0x0CCB a los sprites
+C 0x0CCE FF = la partida esta parada
+C 0x0CD5 el contador de cuadros
+C 0x0CDD el paso de las animaciones
+C 0x0D10 el paso de las animaciones
+C 0x0D26 el empuje de la helice, 0 a 15
+C 0x0D2D sus topes
+C 0x0D33 su velocidad
+C 0x0D39 en marcha
+C 0x0D40 el empuje de la helice, 0 a 15
+C 0x0D44 su valor
+C 0x0D49 el empuje de la helice, 0 a 15
+C 0x0D4F lee el que toca
+C 0x0D56 el empuje de la helice, 0 a 15
+C 0x0D6B la ultima altura buena del heroe
+C 0x0D70 la ultima X buena del heroe
+C 0x0D78 la altura del heroe
+C 0x0D7F la ultima altura buena del heroe
+C 0x0D8C la X del heroe
+C 0x0D93 la ultima X buena del heroe
+C 0x0D9F sus topes
+C 0x0DA2 su valor
+C 0x0DA7 el divisor del movimiento del heroe
+C 0x0DAB su velocidad
+C 0x0DAE en marcha
+C 0x0DB1 la altura a la que hay que llegar
+C 0x0DB4 el valor
+C 0x0DBF la velocidad de la energia
+C 0x0DC7 FF = el heroe esta entrando
+C 0x0DCD FF = el tentaculo o el agua lo hunde
+C 0x0DD4 FF = va en la balsa
+C 0x0DDA la altura del heroe
+C 0x0DF0 el valor
+C 0x0DF3 FF = el tentaculo o el agua lo hunde
+C 0x0DFB el valor
+C 0x0E02 FF = va en la balsa
+C 0x0E08 la Y del sprite del heroe
+C 0x0E13 la X del sprite del heroe
+C 0x0E19 la Y del sprite del heroe
+C 0x0E2B mira que hay
+C 0x0E35 FF = no hay suelo bajo los pies
+C 0x0E39 la sala
+C 0x0E3D la sala del minero
+C 0x0E42 FF = el heroe esta entrando
+C 0x0E47 FF = va en la balsa
+C 0x0E4D la balsa
+C 0x0E50 el valor
+C 0x0E56 FF = parandose
+C 0x0E5C la ultima X buena del heroe
+C 0x0E7A el valor
+C 0x0E7E la velocidad
+C 0x0E81 FF = parandose
+C 0x0E84 FF = la partida esta parada
+C 0x0E95 el valor
+C 0x0E98 FF = parandose
+C 0x0E9E 0 = partida; FF = demostracion
+C 0x0EA7 la velocidad
+C 0x0EAC la velocidad
+C 0x0EB4 la Y del sprite del heroe
+C 0x0EBB la pared que se rompe y como es la sala
+C 0x0EC4 el valor
+C 0x0ED7 el valor
+C 0x0EDD FF = sala con tentaculo
+C 0x0EE5 la X del heroe
+C 0x0EEB la altura del heroe
+C 0x0EF0 mira que hay
+C 0x0EFA la altura del heroe
+C 0x0F13 FF = lo que ha tocado puede quemar
+C 0x0F1D la ultima altura buena del heroe
+C 0x0F2D donde vuelve a salir; 4 = en el sitio
+C 0x0F38 la X del heroe
+C 0x0F3C en marcha
+C 0x0F41 FF = ha tocado el agua
+C 0x0F49 FF = el tentaculo o el agua lo hunde
+C 0x0F4E donde vuelve a salir; 4 = en el sitio
+C 0x0F5C la X que se mira
+C 0x0F61 el resto de la X entre 4
+C 0x0F68 la columna de pared, 0 a 39
+C 0x0F6E FF = lo que ha tocado puede quemar
+C 0x0F71 FF = ha tocado el agua
+C 0x0F7F la sala
+C 0x0F9E la sala
+C 0x0FA8 FF = lo que ha tocado puede quemar
+C 0x0FAB la capa de pared que toca mirar
+C 0x0FAE la columna de pared, 0 a 39
+C 0x0FB6 FF = ha tocado el agua
+C 0x0FC2 lee el que toca
+C 0x100C la capa de pared que toca mirar
+C 0x100F la X que se mira
+C 0x1014 la X que se mira
+C 0x101A la columna de pared, 0 a 39
+C 0x101F la capa de pared que toca mirar
+C 0x1022 la X que se mira
+C 0x103A lee el que toca
+C 0x1047 FF = el tentaculo o el agua lo hunde
+C 0x106B la sala
+C 0x1071 la sala
+C 0x1075 la sala
+C 0x1082 la ultima altura buena del heroe
+C 0x1085 la X del heroe
+C 0x1088 la ultima X buena del heroe
+C 0x108C el tope bajo
+C 0x1091 su valor
+C 0x1094 el tope alto
+C 0x1099 su valor
+C 0x109C el vaiven corto de los bichos
+C 0x10A6 el vaiven largo de los bichos
+C 0x10AD sus topes
+C 0x10B0 en marcha
+C 0x10B5 su valor
+C 0x10BA lo lentos que van los bichos en este nivel
+C 0x10BE su velocidad
+C 0x10C5 la energia
+C 0x10CB quieto
+C 0x10DE FF = la partida esta parada
+C 0x10E5 FF = sala con tentaculo
+C 0x10EC el tentaculo
+C 0x10F0 en marcha
+C 0x10FD la velocidad horizontal del heroe
+C 0x1109 la energia
+C 0x1110 sus topes
+C 0x1115 su valor
+C 0x111B su velocidad
+C 0x111E en marcha
+C 0x1124 la energia
+C 0x1128 el valor
+C 0x1134 su velocidad
+C 0x1137 en marcha
+C 0x113A quieto
+C 0x113D FF = la partida esta parada
+C 0x1149 la espera entre cartucho y cartucho del recuento
+C 0x1150 quieto
+C 0x1155 FF = todo listo, a falta de una tecla
+C 0x1171 FF = todo listo, a falta de una tecla
+C 0x1174 FF = la partida esta parada
+C 0x117E su velocidad
+C 0x1181 en marcha
+C 0x118B en marcha
+C 0x118E el vaiven largo de los bichos
+C 0x1192 en marcha
+C 0x1195 FF = sala con tentaculo
+C 0x119A el tentaculo
+C 0x119E en marcha
+C 0x11A4 FF = la partida esta parada
+C 0x11A9 la velocidad
+C 0x11B4 lee el que toca
+C 0x11BE los puntos
+C 0x11D5 el valor
+C 0x11D9 la fraccion
+C 0x11E2 el tope bajo
+C 0x11E5 el tope alto
+C 0x11E9 la velocidad
+C 0x11EC el divisor y el estado
+C 0x11F2 el divisor y el estado
+C 0x11F6 el divisor y el estado
+C 0x11FB el divisor y el estado
+C 0x1202 el valor
+C 0x1210 el tope bajo
+C 0x1219 el valor
+C 0x121D el divisor y el estado
+C 0x1223 el divisor y el estado
+C 0x1227 la velocidad
+C 0x122C el divisor y el estado
+C 0x1252 la fraccion
+C 0x1255 el valor
+C 0x1298 la energia
+C 0x12A0 el divisor y el estado
+C 0x12B3 pedido: pintar la sala
+C 0x12C9 pedido: repintar la banda de en medio
+C 0x12D4 pedido: los colores de la sala
+C 0x12E7 pedido: parpadeo de la pared que mata
+C 0x12F2 pedido: encender la pantalla
+C 0x1303 pedido: encender la pantalla
+C 0x130B al VDP
+C 0x130E este cuadro se ha pintado la sala entera
+C 0x1313 pedido: mover el agua
+C 0x1321 pedido: pintar la sala
+C 0x1331 que banda se pinta, 0 a 2
+C 0x1345 que banda se pinta, 0 a 2
+C 0x1351 que banda se pinta, 0 a 2
+C 0x136C la capa del techo, 40 columnas
+C 0x136F la tira del techo
+C 0x1395 que caracter de la banda, 0 a 159
+C 0x1398 que fila de la banda
+C 0x139F la memoria intermedia
+C 0x13C3 que fila de la banda
+C 0x13CD la pared que se rompe y como es la sala
+C 0x13D4 que banda se pinta, 0 a 2
+C 0x13DC que fila de la banda
+C 0x13E9 la tira de arriba
+C 0x13F0 la pared que se rompe y como es la sala
+C 0x13F8 que banda se pinta, 0 a 2
+C 0x1403 la tira de abajo
+C 0x140A la pared que se rompe y como es la sala
+C 0x1412 que banda se pinta, 0 a 2
+C 0x1420 que hay en la tira
+C 0x1425 lee el que toca
+C 0x1443 que fila de la banda
+C 0x1447 lee el que toca
+C 0x1485 que fila de la banda
+C 0x14A0 lee el que toca
+C 0x14AB que banda se pinta, 0 a 2
+C 0x14B2 lee el que toca
+C 0x14B5 que caracter de la banda, 0 a 159
+C 0x14B8 lee el que toca
+C 0x1567 la pared que se rompe y como es la sala
+C 0x156E que banda se pinta, 0 a 2
+C 0x1583 la tira de arriba
+C 0x158A la pared que se rompe y como es la sala
+C 0x1592 que banda se pinta, 0 a 2
+C 0x159D el caracter de al lado
+C 0x15A4 la pared que se rompe y como es la sala
+C 0x15AC que banda se pinta, 0 a 2
+C 0x15BA que caracter de la banda, 0 a 159
+C 0x15BF lee el que toca
+C 0x15C8 que caracter de la banda, 0 a 159
+C 0x15CF lee el que toca
+C 0x15DF lee el que toca
+C 0x174D que caracter de la banda, 0 a 159
+C 0x1751 que banda se pinta, 0 a 2
+C 0x175E que caracter de la banda, 0 a 159
+C 0x1770 el medio byte
+C 0x1775 el medio byte
+C 0x17BB el de la derecha
+C 0x17FB pedido: repintar la banda de en medio
+C 0x17FF la cuenta de la muerte
+C 0x1817 que banda se pinta, 0 a 2
+C 0x181A la tira de la banda de en medio
+C 0x1822 FF = abajo hay agua
+C 0x1827 el contador de cuadros
+C 0x1836 pedido: mover el agua
+C 0x183E la capa del suelo, 40 columnas
+C 0x1843 la memoria intermedia
+C 0x1850 FF = abajo hay agua
+C 0x1856 el contador de cuadros
+C 0x1861 la memoria intermedia
+C 0x1893 a la VRAM
+C 0x189A la pared que se rompe y como es la sala
+C 0x18AF la X en puntos de la pared que se rompe
+C 0x18BB lee el que toca
+C 0x18C1 mira si ya esta hecho
+C 0x18CC mira si ya esta hecho
+C 0x18FD la X en puntos de la pared que se rompe
+C 0x1905 lee el que toca
+C 0x1941 la memoria intermedia
+C 0x1946 a la VRAM
+C 0x1956 a la memoria intermedia
+C 0x1959 a la VRAM
+C 0x1964 a la VRAM
+C 0x1B4E a la VRAM
+C 0x1B51 a la VRAM
+C 0x1B5A a la VRAM
+C 0x1B5D a la VRAM
+C 0x1B66 a la VRAM
+C 0x1B6C a la VRAM
+C 0x1B75 a la VRAM
+C 0x1B7B a la VRAM
+C 0x1B81 a la VRAM
+C 0x1B87 a la VRAM
+C 0x1BA6 a la VRAM
+C 0x1BAC a la VRAM
+C 0x1BB5 a la VRAM
+C 0x1BBB a la VRAM
+C 0x1BC1 a la memoria intermedia
+C 0x1BD2 a la VRAM
+C 0x1BDB a la VRAM
+C 0x1BDE a la VRAM
+C 0x1BE1 a la VRAM
+C 0x1BEA a la VRAM
+C 0x1BED a la VRAM
+C 0x1BF0 a la VRAM
+C 0x1BF6 direccion de la VRAM
+C 0x1BF9 a la VRAM
+C 0x1C4C los 48 bytes rojos del parpadeo
+C 0x1C5D pedido: parpadeo de la pared que mata
+C 0x1C61 de que color esta la pared que mata
+C 0x1C65 los 48 bytes rojos del parpadeo
+C 0x1C6D direccion de la VRAM
+C 0x1C84 pedido: los colores de la sala
+C 0x1C94 el nivel, de 0 a 19
+C 0x1C9E lee el que toca
+C 0x1CA5 los colores del nivel
+C 0x1CA8 FF = la lampara esta apagada
+C 0x1CB1 la cuenta de la dinamita; 0 = no hay
+C 0x1CB8 en que sala esta la dinamita
+C 0x1CBC la sala
+C 0x1CC5 los colores de la sala
+C 0x1CD1 la pared que se rompe y como es la sala
+C 0x1CE1 el color de la pared de abajo
+C 0x1CED los colores de la sala
+C 0x1CF0 FF = la lampara esta apagada
+C 0x1D36 los colores de la sala
+C 0x1D39 la pared que se rompe y como es la sala
+C 0x1D4A de que color esta la pared que mata
+C 0x1D80 los colores de la sala
+C 0x1D8F la sala
+C 0x1D9D los colores de la sala
+C 0x1DAE FF = la lampara esta apagada
+C 0x1DB8 la cuenta de la dinamita; 0 = no hay
+C 0x215A el siguiente byte de la lista
+C 0x215F el siguiente byte de la lista
+C 0x2164 el siguiente byte de la lista
+C 0x216C el siguiente byte de la lista
+C 0x2178 lee el que toca
+C 0x2195 donde sigue la tabla de colores
+C 0x21AD a la VRAM
+C 0x2261 direccion de la VRAM
+C 0x2264 a la VRAM
+C 0x226A direccion de la VRAM
+C 0x226D a la VRAM
+C 0x2273 direccion de la VRAM
+C 0x2276 a la VRAM
+C 0x2279 la pared que se rompe y como es la sala
+C 0x2291 lee el que toca
+C 0x2294 FF = la partida esta parada
+C 0x22AB la memoria intermedia
+C 0x22B7 a la VRAM
+C 0x2394 0 = partida; FF = demostracion
+C 0x2399 la espera antes de atender los mandos
+C 0x239E por donde va el mensaje
+C 0x23A9 que mensaje toca
+C 0x23B4 por donde va el mensaje
+C 0x23C9 que mensaje toca
+C 0x23CE lee el que toca
+C 0x23D9 la memoria intermedia
+C 0x23E0 lee el que toca
+C 0x23E6 a la VRAM
+C 0x23EC direccion de la VRAM
+C 0x23EF a la VRAM
+C 0x23F7 el fin de la lista de sprites
+C 0x23FA los sprites: Y, X, dibujo y color
+C 0x2406 la altura del heroe
+C 0x2421 lee el que toca
+C 0x2436 FF = va en la balsa
+C 0x243A hacia donde mira: 0 derecha, 7 izquierda
+C 0x243E la velocidad de la balsa
+C 0x2448 la velocidad horizontal del heroe
+C 0x244E hacia donde mira
+C 0x2451 hacia donde mira: 0 derecha, 7 izquierda
+C 0x2455 FF = va en la balsa
+C 0x245E quieto
+C 0x2464 FF = va en la balsa
+C 0x2469 la velocidad vertical del heroe
+C 0x2470 FF = va en la balsa
+C 0x2475 la altura del heroe
+C 0x2478 la balsa
+C 0x2480 el paso de la helice
+C 0x2484 FF = la partida esta parada
+C 0x248A FF = todo listo, a falta de una tecla
+C 0x2490 FF = el heroe esta entrando
+C 0x2498 FF = el heroe va por el aire
+C 0x249F FF = el heroe va por el aire
+C 0x24A8 la velocidad horizontal del heroe
+C 0x24AE FF = va en la balsa
+C 0x24B6 el contador de cuadros
+C 0x24C8 el paso de la helice
+C 0x24CC el paso de la helice
+C 0x24CF la cuenta de la muerte
+C 0x24D2 FF = el heroe esta entrando
+C 0x24EE hacia donde mira
+C 0x24F8 el paso de la helice
+C 0x24FF lee el que toca
+C 0x2506 FF = el heroe va por el aire
+C 0x250A FF = no hay suelo bajo los pies
+C 0x250E FF = la partida esta parada
+C 0x2514 FF = no hay suelo bajo los pies
+C 0x251B la velocidad horizontal del heroe
+C 0x2521 FF = va en la balsa
+C 0x2524 FF = el heroe va por el aire
+C 0x252A el paso de las piernas
+C 0x2532 el paso de las piernas
+C 0x253B el paso de las piernas
+C 0x253F hacia donde mira
+C 0x2543 el paso de las piernas
+C 0x2553 a los sprites
+C 0x255C la sala
+C 0x256F la sala
+C 0x2572 lee el que toca
+C 0x257D lo hecho en cada sala
+C 0x2580 la sala
+C 0x2583 lee el que toca
+C 0x258F FF = la partida esta parada
+C 0x2594 la Y del sprite del heroe
+C 0x25A1 donde vuelve a salir; 4 = en el sitio
+C 0x25AA FF = sala con balsa
+C 0x25B1 FF = sala con tentaculo
+C 0x25BC FF = el tentaculo o el agua lo hunde
+C 0x25D0 la cuenta de la muerte
+C 0x25D9 que bicho lo ha matado
+C 0x25DE la cuenta de la muerte
+C 0x25ED FF = el tentaculo o el agua lo hunde
+C 0x25F4 la altura del heroe
+C 0x25FB sus topes
+C 0x2603 en marcha
+C 0x260C que bicho lo ha matado
+C 0x2617 que bicho lo ha matado
+C 0x262A lee el que toca
+C 0x2634 las vidas de reserva
+C 0x263C las vidas de reserva
+C 0x264F que mensaje toca
+C 0x2652 por donde va el mensaje
+C 0x2656 0 = partida; FF = demostracion
+C 0x2659 FF = la partida esta parada
+C 0x2674 la energia
+C 0x267B donde vuelve a salir; 4 = en el sitio
+C 0x2690 la ultima altura buena del heroe
+C 0x2698 FF = no hay suelo bajo los pies
+C 0x269B FF = el heroe va por el aire
+C 0x26A2 FF = el heroe va por el aire
+C 0x26A5 FF = no hay suelo bajo los pies
+C 0x26A8 la ultima altura buena del heroe
+C 0x26AD la ultima altura buena del heroe
+C 0x26B2 que bicho lo ha matado
+C 0x26B5 FF = el tentaculo o el agua lo hunde
+C 0x26B9 FF = sala con tentaculo
+C 0x26C1 FF = va en la balsa
+C 0x26C4 FF = el tentaculo o el agua lo hunde
+C 0x26CA los sprites de la dinamita
+C 0x26D0 FF = la partida esta parada
+C 0x26D5 FF = el laser esta encendido
+C 0x26DA los sprites del laser
+C 0x26F1 las cosas de la sala: que, Y, X y cuenta
+C 0x26F4 lee el que toca
+C 0x26FB su Y
+C 0x2700 su X
+C 0x2716 los puntos
+C 0x2719 FF = la lampara esta apagada
+C 0x271F FF = la lampara esta apagada
+C 0x2725 los sprites que matan
+C 0x2738 los sprites: Y, X, dibujo y color
+C 0x273E la Y del sprite
+C 0x2749 su Y
+C 0x2757 su cuenta
+C 0x275A lee el que toca
+C 0x2761 el dibujo
+C 0x2764 lee el que toca
+C 0x279D FF = el laser esta encendido
+C 0x27A6 el sprite del cuerpo
+C 0x27AA la altura del heroe
+C 0x27C4 las cosas de la sala: que, Y, X y cuenta
+C 0x27CB su Y
+C 0x27D3 lee el que toca
+C 0x27DC los sprites del laser
+C 0x27E0 FF = el laser esta encendido
+C 0x27F2 la X del heroe
+C 0x27F8 donde sale el laser
+C 0x27FE donde sale el laser
+C 0x2805 lee el que toca
+C 0x280B los sprites de la dinamita
+C 0x2812 la cuenta de la dinamita; 0 = no hay
+C 0x2822 la dinamita: Y, X y cuenta
+C 0x2829 FF = el laser esta encendido
+C 0x282F FF = el rayo choca con la pared
+C 0x2835 la X del sprite del laser
+C 0x2839 la X del heroe
+C 0x284F el largo del disparo
+C 0x2855 hacia donde mira
+C 0x2872 hacia donde mira
+C 0x2882 los dos bytes del rayo
+C 0x2887 los dos bytes del rayo
+C 0x2891 FF = el heroe esta entrando
+C 0x2896 la espera antes de atender los mandos
+C 0x289B la cuenta de la muerte
+C 0x28A1 hacia donde mira
+C 0x28AA a la memoria intermedia
+C 0x28B0 la tira del techo
+C 0x28BB a la memoria intermedia
+C 0x28C1 la tira del techo
+C 0x28CC a la memoria intermedia
+C 0x28D5 el hueco de la helice en el dibujo
+C 0x28D9 la otra mitad de la helice
+C 0x28E0 la Y del sprite del heroe
+C 0x28EA la Y del ultimo sprite del heroe
+C 0x28F5 a la VRAM
+C 0x28F8 la memoria intermedia
+C 0x2913 la mascara de la pared de en medio
+C 0x2919 la mascara de la pared de arriba
+C 0x291D fila del dibujo: mitad izquierda
+C 0x2921 fila del dibujo: mitad izquierda
+C 0x2924 fila del dibujo: mitad derecha
+C 0x2928 fila del dibujo: mitad derecha
+C 0x292B fila del dibujo: mitad izquierda, segundo color
+C 0x292F fila del dibujo: mitad izquierda, segundo color
+C 0x2932 fila del dibujo: mitad derecha, segundo color
+C 0x2936 fila del dibujo: mitad derecha, segundo color
+C 0x293F la X del heroe
+C 0x294B la mascara de la pared de arriba
+C 0x2955 la mascara de la pared de en medio
+C 0x295C FF = se mira para el laser
+C 0x2964 mira que hay
+C 0x297A FF = el rayo choca con la pared
+C 0x29A3 la pared que se rompe y como es la sala
+C 0x29AB la columna de pared, 0 a 39
+C 0x29BC lo quemada que esta la columna izquierda
+C 0x29CB su Y
+C 0x29D6 su X
+C 0x29DA la Y del segundo
+C 0x29DE su X
+C 0x29EA su Y
+C 0x29EF la Y del primero
+C 0x29F2 la Y del segundo
+C 0x2A02 su X
+C 0x2A05 su X
+C 0x2A0D su dibujo
+C 0x2A12 su dibujo
+C 0x2A1B su color
+C 0x2A21 su color
+C 0x2A24 su cuenta
+C 0x2A37 su cuenta
+C 0x2A3B su Y
+C 0x2A45 su X
+C 0x2A48 su X
+C 0x2A51 lee el que toca
+C 0x2A64 FF = la lampara esta apagada
+C 0x2A6E la cuenta de la dinamita; 0 = no hay
+C 0x2A7E la energia
+C 0x2A81 lee el que toca
+C 0x2A88 la Y del primero
+C 0x2A8B su X
+C 0x2A9E a los sprites
+C 0x2AA1 hacia donde mira
+C 0x2AAF a los sprites
+C 0x2ABB FF = el heroe va por el aire
+C 0x2AC1 FF = va en la balsa
+C 0x2AC7 la velocidad horizontal del heroe
+C 0x2ADD a los sprites
+C 0x2AE3 el dibujo del cuerpo
+C 0x2B03 la memoria intermedia
+C 0x2B43 a la VRAM
+C 0x2B4B la memoria intermedia
+C 0x2B50 a la VRAM
+C 0x2B54 la memoria intermedia
+C 0x2B5E a la VRAM
+C 0x2B6E a los sprites
+C 0x2CB4 que clases de bicho hay en la sala
+C 0x2CB7 los bytes de la sala
+C 0x2CBA las cosas de la sala: que, Y, X y cuenta
+C 0x2D02 mira que hay
+C 0x2D26 la dinamita: Y, X y cuenta
+C 0x2D2A la cuenta del rotulo de la dinamita
+C 0x2D30 FF = sala con balsa
+C 0x2D42 FF = sala con tentaculo
+C 0x2D4D que clases de bicho hay en la sala
+C 0x2D50 la cosa de arriba
+C 0x2D5B la Y de la cosa de abajo
+C 0x2D64 las cosas de la sala: que, Y, X y cuenta
+C 0x2D75 la cosa de arriba
+C 0x2D84 mira si ya esta hecho
+C 0x2D8A FF = la lampara esta apagada
+C 0x2D99 que clases de bicho hay en la sala
+C 0x2D9D que clases de bicho hay en la sala
+C 0x2DA3 los bytes de la sala
+C 0x2DB2 el techo, otra mitad
+C 0x2DBC el techo, otra mitad
+C 0x2DC3 el nivel, de 0 a 19
+C 0x2DC6 lee el que toca
+C 0x2DCF el nivel, de 0 a 19
+C 0x2DD8 lee el que toca
+C 0x2DDB la sala
+C 0x2DDE lee el que toca
+C 0x2E00 la pared que se rompe y como es la sala
+C 0x2E0A la sala
+C 0x2E17 lo de abajo
+C 0x2E25 FF = en esta sala la pared se cierra
+C 0x2E2A FF = la partida esta parada
+C 0x2E2E el paso de la pared que se cierra
+C 0x2E3C el paso de la pared que se cierra
+C 0x2E42 el paso de la pared que se cierra
+C 0x2E50 lee el que toca
+C 0x2E53 la pared de en medio, mitad derecha
+C 0x2E56 la pared de en medio, mitad izquierda
+C 0x2E69 el paso de la pared que se cierra
+C 0x2E75 el paso de la pared que se cierra
+C 0x2E87 un byte dado la vuelta
+C 0x2EEF la sala
+C 0x2EF6 la ultima sala del nivel
+C 0x2F0C la pared que se rompe
+C 0x2F1D la capa de en medio, 40 columnas
+C 0x2F30 mira si ya esta hecho
+C 0x2F37 mira si ya esta hecho
+C 0x2F52 lee el que toca
+C 0x2F6F los bytes de la sala
+C 0x2F74 FF = en esta sala la pared se cierra
+C 0x2F77 FF = sala con balsa
+C 0x2F7A FF = sala con tentaculo
+C 0x2F7D el paso de la pared que se cierra
+C 0x2F81 FF = abajo hay agua
+C 0x2F88 la sala
+C 0x2F96 la pared de en medio
+C 0x2F99 la pared de en medio, otra mitad
+C 0x2FB1 FF = en esta sala la pared se cierra
+C 0x2FB4 el suelo
+C 0x2FB7 el suelo, otra mitad
+C 0x2FC2 la sala
+C 0x2FC9 el nivel, de 0 a 19
+C 0x2FD2 FF = sala con balsa
+C 0x2FDD la sala
+C 0x2FE4 el nivel, de 0 a 19
+C 0x2FED FF = sala con tentaculo
+C 0x2FF3 la capa del techo, 40 columnas
+C 0x2FFC la sala
+C 0x300A la capa de en medio, 40 columnas
+C 0x3013 la sala
+C 0x301F la pared que se rompe
+C 0x3031 la capa del suelo, 40 columnas
+C 0x3046 cuantas columnas ha roto la dinamita
+C 0x306B cuantas columnas ha roto la dinamita
+C 0x307C la cuenta de la muerte
+C 0x3084 la cuenta del rotulo de la dinamita
+C 0x308A los puntos
+C 0x308F mira si ya esta hecho
+C 0x3094 mira si ya esta hecho
+C 0x3097 la X de la dinamita
+C 0x30A3 cuantas columnas ha roto la dinamita
+C 0x30A9 mira si ya esta hecho
+C 0x30B0 mira si ya esta hecho
+C 0x30B9 la cuenta del rotulo de la dinamita
+C 0x30BF mira si ya esta hecho
+C 0x30C4 lo de abajo
+C 0x30C9 lo de abajo
+C 0x30CD mira si ya esta hecho
+C 0x30D1 lo de en medio
+C 0x30D6 lo de en medio
+P 0x007A 0x01C3 0x0330 0x0337 0x05AF 0x0631 0x0634 0x06D5 0x0704 0x080D 0x0843 0x09E9 0x0A1B 0x0A80 0x0B02 0x0CC8 0x0CE6 0x0CF5 0x0CFD 0x0D05 0x0D4C 0x0FBF 0x11B1 0x129C 0x141D 0x142D 0x1432 0x144E 0x149A 0x15B7 0x15C5 0x15D7 0x15E6 0x1778 0x18DC 0x18E1 0x18F1 0x1970 0x1B4B 0x1B57 0x1B63 0x1B69 0x1B72 0x1B78 0x1B7E 0x1B8D 0x1B98 0x1BA3 0x1BA9 0x1BB2 0x1BB8 0x1BBE 0x1BD5 0x1BE4 0x1BF3 0x1BFC 0x1C9B 0x1CAE 0x1CC2 0x1CF4 0x1CFB 0x1D40 0x1D4E 0x1D53 0x1D56 0x1D83 0x1DA0 0x21A2 0x21A7 0x225E 0x2267 0x2270 0x23C6 0x23E9 0x24EB 0x254A 0x2550 0x2754 0x275E 0x27D0 0x27FB 0x281F 0x28A7 0x28AD 0x28B8 0x28BE 0x28C9 0x2A9A 0x2AA5 0x2AAB 0x2AB2 0x2AB8 0x2AD3 0x2AD9 0x2B61 0x2B67 0x2DC0 0x2DCC 0x2DD5 0x2E4D

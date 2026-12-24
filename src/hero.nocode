@@ -1,0 +1,2 @@
+0x4000 0x8000 # espejo: los mismos 16 KB
+0x0000 0x0004 # AB y la direccion de INIT
